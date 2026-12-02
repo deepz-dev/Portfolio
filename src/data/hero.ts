@@ -1,4 +1,4 @@
-import photoSrc from '@/assets/PFP.png';
+import photoSrc from '@/assets/pfp-cutout.png';
 import type { HeroContent } from '@/types';
 
 export const heroContent: HeroContent = {
@@ -19,3 +19,4 @@ export const heroContent: HeroContent = {
   location: '(Chennai, IN)',
 };
 
+export const cardLabels = { flip: 'Tap to flip', find: 'Find me', back: 'Flip back' };

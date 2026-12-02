@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "ascii.rest": "^0.4.0",
     "framer-motion": "^14.14.0",
     "lucide-react": "^1.84.0",
     "react": "^18.3.1",

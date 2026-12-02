@@ -410,6 +410,7 @@ const Lightfall = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
   const settingsRef = useRef<Settings>(null as unknown as Settings);
+  const [unavailable, setUnavailable] = useState(false);
   const [generation, setGeneration] = useState(0);
   settingsRef.current = {
     colors: (Array.isArray(colors) && colors.length ? colors : ['#ffffff']).slice(0, MAX_COLORS).map(String),
@@ -451,7 +452,11 @@ const Lightfall = ({
       stencil: false,
       powerPreference: 'high-performance'
     });
-    if (!container || !canvas || !gl) return undefined;
+    if (!container || !canvas) return;
+    if (!gl) {
+      setUnavailable(true);
+      return;
+    }
 
     const floatTargets = !!gl.getExtension('EXT_color_buffer_float');
     const streakProgram = link(gl, STREAKS);
@@ -527,7 +532,8 @@ const Lightfall = ({
     };
     const toLinear = (value: string) => toRgb(value).map(channel => channel * channel);
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduce = motionPreference.matches;
     const palette = new Float32Array(MAX_COLORS * 3);
     const pointer = { x: 0, y: 0, inside: false, held: false };
     const state = {
@@ -750,6 +756,15 @@ const Lightfall = ({
       wake();
     };
 
+    const onMotionChange = () => {
+      reduce = motionPreference.matches;
+      if (reduce) {
+        state.warp = 0;
+        state.touch = 0;
+      }
+      wake();
+    };
+    motionPreference.addEventListener('change', onMotionChange);
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
@@ -785,6 +800,7 @@ const Lightfall = ({
       wakeRef.current = null;
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      motionPreference.removeEventListener('change', onMotionChange);
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
@@ -807,6 +823,8 @@ const Lightfall = ({
   useEffect(() => {
     wakeRef.current?.();
   });
+
+  if (unavailable) return null;
 
   return (
     <div

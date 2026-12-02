@@ -4,6 +4,7 @@ import { LiveClock } from '@/components/ui/LiveClock';
 import { heroContent } from '@/data/hero';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { BusinessCard } from '@/components/ui/BusinessCard';
 import { Card } from '@/components/ui/Card';
 import { Container } from '@/components/ui/Container';
 import { RefreshButton } from '@/components/ui/RefreshButton';
@@ -30,12 +31,17 @@ export function Design({ className }: DesignProps) {
           </p>
         </div>
 
-        <Card className="glass space-y-4">
+        <Card className="space-y-4">
           <h2 className="font-display text-lg font-semibold">Monochrome tokens</h2>
           <div className="flex flex-wrap gap-4">{['bg', 'surface', 'border', 'text-primary', 'text-muted'].map(token => <span className="token-swatch" key={token}><i style={{ background: "var(--" + token + ")" }} />{token}</span>)}</div>
           <div className="flex flex-wrap items-center gap-8"><LiveClock timezone={heroContent.timezone} /></div>
         </Card>
 
+        <Card className="space-y-4">
+          <h2 className="font-display text-lg font-semibold">Shape tokens</h2>
+          <p>Controls use --r-control (0). Card surfaces use --r-surface (20–28px).</p>
+          <div className="max-w-md"><BusinessCard /></div>
+        </Card>
         <Card className="space-y-4">
           <h2 className="font-display text-lg font-semibold">Controls</h2>
           <div className="flex flex-wrap items-center gap-4">

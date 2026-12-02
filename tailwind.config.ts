@@ -4,6 +4,7 @@ const config: Config = {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      borderRadius: { control: 'var(--r-control)', surface: 'var(--r-surface)' },
       colors: {
         bg: 'var(--bg)',
         surface: 'var(--surface)',
