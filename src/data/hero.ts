@@ -1,12 +1,11 @@
-import photoSrc from '@/assets/pfp-cutout.png';
+import photoSrc from '@/assets/images/COLOR PFP.png';
 import type { HeroContent } from '@/types';
 
 export const heroContent: HeroContent = {
   wordmark: 'PRADEEP (c)2026',
-  nav: [{ label: 'Work', href: '#projects' }, { label: 'Contact', href: '#contact' }],
+  nav: [{ label: 'Work', href: '#work' }, { label: 'Contact', href: '#contact' }],
   timezone: 'Asia/Kolkata',
   timezoneLabel: 'IST',
-  eyebrow: 'Available for work / SDE trainee (full stack)',
   name: 'PRADEEP',
   role: 'Full stack developer',
   headline: 'I build web products end to end, from database to pixels.',
@@ -18,5 +17,3 @@ export const heroContent: HeroContent = {
   photoSrc, photoAlt: 'Portrait of Pradeep',
   location: '(Chennai, IN)',
 };
-
-export const cardLabels = { flip: 'Tap to flip', find: 'Find me', back: 'Flip back' };

@@ -8,15 +8,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { playPop as rawPlayPop, playTick as rawPlayTick, unlockAudio } from '@/lib/sound';
+import { muteTapSounds, playTapSound, type TapSound } from '@/lib/sound';
 
 const STORAGE_KEY = 'portfolio-sound-enabled';
 
 interface SoundContextValue {
   soundEnabled: boolean;
   toggleSound: () => void;
-  playTick: () => void;
-  playPop: () => void;
+  playTap: (sound: TapSound) => void;
 }
 
 const SoundContext = createContext<SoundContextValue | null>(null);
@@ -44,50 +43,24 @@ export function SoundProvider({ children }: SoundProviderProps) {
     }
   }, [soundEnabled]);
 
-  useEffect(() => {
-    if (!soundEnabled) {
-      return;
-    }
-    const handleFirstGesture = () => {
-      unlockAudio();
-    };
-    window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
-    return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-    };
-  }, [soundEnabled]);
-
   const toggleSound = useCallback(() => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      if (next) {
-        unlockAudio();
-        rawPlayPop();
-      }
-      return next;
-    });
-  }, []);
-
-  const playTick = useCallback(() => {
-    if (soundEnabled) {
-      rawPlayTick();
-    }
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    if (next) void playTapSound('soundOn');
+    else muteTapSounds();
   }, [soundEnabled]);
 
-  const playPop = useCallback(() => {
-    if (soundEnabled) {
-      rawPlayPop();
-    }
+  const playTap = useCallback((sound: TapSound) => {
+    if (soundEnabled) void playTapSound(sound);
   }, [soundEnabled]);
 
   const value = useMemo<SoundContextValue>(
     () => ({
       soundEnabled,
       toggleSound,
-      playTick,
-      playPop,
+      playTap,
     }),
-    [soundEnabled, toggleSound, playTick, playPop]
+    [soundEnabled, toggleSound, playTap]
   );
 
   return createElement(SoundContext.Provider, { value }, children);

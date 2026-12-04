@@ -17,10 +17,10 @@ type DocumentWithViewTransition = Document & {
 
 export function ThemeSwitch({ iconSize = 16, className }: ThemeSwitchProps) {
   const { theme, toggleTheme } = useTheme();
-  const { playPop } = useSound();
+  const { playTap } = useSound();
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    playPop();
+    playTap(theme === 'dark' ? 'lightTheme' : 'darkTheme');
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&

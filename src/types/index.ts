@@ -51,7 +51,6 @@ export interface HeroCta {
 }
 
 export interface HeroContent {
-  eyebrow: string;
   name: string;
   role: string;
   tagline: string;

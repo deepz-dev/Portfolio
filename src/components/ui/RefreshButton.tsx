@@ -17,7 +17,7 @@ export function RefreshButton({
   label,
   className,
 }: RefreshButtonProps) {
-  const { playPop } = useSound();
+  const { playTap } = useSound();
   const rotationRef = useRef<number>(0);
   const [rotation, setRotation] = useState<number>(0);
   const [isSpinning, setIsSpinning] = useState<boolean>(false);
@@ -29,7 +29,7 @@ export function RefreshButton({
   };
 
   const handleClick = async () => {
-    playPop();
+    playTap('replay');
     try {
       await onRefresh?.();
     } finally {

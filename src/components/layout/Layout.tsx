@@ -2,15 +2,19 @@ import { BottomBar } from './BottomBar';
 import { useState, type ReactNode } from 'react';
 
 export interface LayoutProps {
-  children?: ReactNode;
+  children?: ReactNode | ((replayKey: number) => ReactNode);
+  footer?: ReactNode;
   className?: string;
 }
 
-export function Layout({ children, className }: LayoutProps) {
+export function Layout({ children, footer, className }: LayoutProps) {
   const [replay, setReplay] = useState(0);
   return (
     <div className={className}>
-      <main key={replay}>{children}</main>
+      <main key={typeof children === 'function' ? undefined : replay}>
+        {typeof children === 'function' ? children(replay) : children}
+      </main>
+      {footer}
       <BottomBar onReplay={() => setReplay(value => value + 1)} />
     </div>
   );

@@ -1,74 +1,92 @@
-let audioCtx: AudioContext | null = null;
+interface TapVoice {
+  wave: OscillatorType;
+  notes: readonly number[];
+  duration: number;
+}
 
-function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') {
-    return null;
-  }
+const voices = {
+  soundOn: { wave: 'sine', notes: [440, 660], duration: 0.065 },
+  portrait: { wave: 'triangle', notes: [260, 350], duration: 0.043 },
+  viewWork: { wave: 'triangle', notes: [392, 523], duration: 0.055 },
+  resume: { wave: 'sine', notes: [587, 784], duration: 0.052 },
+  letsBuild: { wave: 'triangle', notes: [330, 494, 660], duration: 0.047 },
+  github: { wave: 'sine', notes: [440, 370], duration: 0.052 },
+  linkedin: { wave: 'triangle', notes: [554, 659], duration: 0.04 },
+  email: { wave: 'sine', notes: [784, 659], duration: 0.054 },
+  workNav: { wave: 'triangle', notes: [315], duration: 0.065 },
+  contactNav: { wave: 'triangle', notes: [465], duration: 0.065 },
+  replay: { wave: 'sine', notes: [330, 440, 587], duration: 0.045 },
+  lightTheme: { wave: 'sine', notes: [523, 698], duration: 0.07 },
+  darkTheme: { wave: 'sine', notes: [392, 262], duration: 0.075 },
+  expand: { wave: 'triangle', notes: [247, 494], duration: 0.06 },
+  collapse: { wave: 'triangle', notes: [375, 250], duration: 0.052 },
+  periods: { wave: 'sine', notes: [740], duration: 0.06 },
+  selectPeriod: { wave: 'sine', notes: [415, 622], duration: 0.055 },
+  retry: { wave: 'triangle', notes: [440, 330, 440], duration: 0.04 },
+  contributionsProfile: { wave: 'sine', notes: [660, 880], duration: 0.068 },
+  projectPrevious: { wave: 'triangle', notes: [510, 340], duration: 0.05 },
+  projectNext: { wave: 'triangle', notes: [340, 510], duration: 0.05 },
+  footerGithub: { wave: 'sine', notes: [494, 740], duration: 0.06 },
+  footerProjects: { wave: 'triangle', notes: [370, 555], duration: 0.048 },
+  backToTop: { wave: 'sine', notes: [294, 392, 587], duration: 0.046 },
+} as const satisfies Record<string, TapVoice>;
 
-  if (!audioCtx) {
-    const AudioContextCtor =
-      window.AudioContext ||
+export type TapSound = keyof typeof voices;
+
+let audio: { context: AudioContext; output: GainNode } | undefined;
+let playbackVersion = 0;
+
+function getAudio() {
+  if (!audio) {
+    const Audio = window.AudioContext ??
       (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextCtor) {
-      return null;
-    }
-    audioCtx = new AudioContextCtor();
+    if (!Audio) return;
+    const context = new Audio();
+    const output = context.createGain();
+    output.connect(context.destination);
+    audio = { context, output };
   }
-
-  if (audioCtx.state === 'suspended') {
-    void audioCtx.resume().catch(() => {});
-  }
-
-  return audioCtx;
+  return audio;
 }
 
-export function unlockAudio(): void {
-  getAudioContext();
+export async function playTapSound(sound: TapSound) {
+  const version = playbackVersion;
+  try {
+    const engine = getAudio();
+    if (!engine) return;
+    const { context, output } = engine;
+    if (context.state === 'suspended') await context.resume();
+    if (context.state !== 'running' || version !== playbackVersion) return;
+
+    const { wave, notes, duration } = voices[sound];
+    const now = context.currentTime;
+    output.gain.setValueAtTime(1, now);
+    notes.forEach((frequency, index) => {
+      const start = now + index * duration * 0.7;
+      const end = start + duration;
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+
+      oscillator.type = wave;
+      oscillator.frequency.value = frequency;
+      envelope.gain.setValueAtTime(0.001, start);
+      envelope.gain.exponentialRampToValueAtTime(wave === 'sine' ? 0.09 : 0.065, start + 0.005);
+      envelope.gain.exponentialRampToValueAtTime(0.001, end);
+      oscillator.connect(envelope);
+      envelope.connect(output);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        envelope.disconnect();
+      };
+      oscillator.start(start);
+      oscillator.stop(end);
+    });
+  } catch {
+    // Sound is optional when the browser cannot start an audio context.
+  }
 }
 
-export function playTick(): void {
-  if (!audioCtx || audioCtx.state !== 'running') {
-    return;
-  }
-
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(920, now);
-  osc.frequency.exponentialRampToValueAtTime(620, now + 0.032);
-
-  gain.gain.setValueAtTime(0.05, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  osc.start(now);
-  osc.stop(now + 0.038);
-}
-
-export function playPop(): void {
-  const ctx = audioCtx;
-  if (!ctx || ctx.state !== 'running') {
-    return;
-  }
-
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(420, now);
-  osc.frequency.exponentialRampToValueAtTime(180, now + 0.05);
-
-  gain.gain.setValueAtTime(0.07, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-
-  osc.start(now);
-  osc.stop(now + 0.058);
+export function muteTapSounds() {
+  playbackVersion += 1;
+  if (audio) audio.output.gain.setValueAtTime(0, audio.context.currentTime);
 }
