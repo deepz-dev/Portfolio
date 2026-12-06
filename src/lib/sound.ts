@@ -29,6 +29,11 @@ const voices = {
   footerGithub: { wave: 'sine', notes: [494, 740], duration: 0.06 },
   footerProjects: { wave: 'triangle', notes: [370, 555], duration: 0.048 },
   backToTop: { wave: 'sine', notes: [294, 392, 587], duration: 0.046 },
+  boardPin: { wave: 'sine', notes: [154, 210], duration: 0.034 },
+  boardNote: { wave: 'triangle', notes: [530, 435, 620], duration: 0.026 },
+  boardHover: { wave: 'sine', notes: [960], duration: 0.018 },
+  boardTwang: { wave: 'triangle', notes: [173, 271], duration: 0.035 },
+  boardFilter: { wave: 'sine', notes: [385, 580], duration: 0.045 },
 } as const satisfies Record<string, TapVoice>;
 
 export type TapSound = keyof typeof voices;
@@ -61,6 +66,26 @@ export async function playTapSound(sound: TapSound) {
     const { wave, notes, duration } = voices[sound];
     const now = context.currentTime;
     output.gain.setValueAtTime(1, now);
+    if (sound === 'boardNote' || sound === 'boardPin') {
+      const duration = sound === 'boardNote' ? .16 : .075;
+      const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) {
+        const t = i / samples.length;
+        const folds = .5 + .5 * Math.cos(t * 26);
+        samples[i] = (Math.random() * 2 - 1) * folds * Math.sin(Math.PI * t) * (1 - t) * .12;
+      }
+      const rustle = context.createBufferSource();
+      const band = context.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = sound === 'boardNote' ? 2300 : 1400;
+      rustle.buffer = buffer;
+      rustle.connect(band);
+      band.connect(output);
+      rustle.onended = () => { rustle.disconnect(); band.disconnect(); };
+      rustle.start(now);
+      return;
+    }
     notes.forEach((frequency, index) => {
       const start = now + index * duration * 0.7;
       const end = start + duration;

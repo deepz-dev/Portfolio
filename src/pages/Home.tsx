@@ -4,6 +4,7 @@ import { Layout } from '@/components/layout/Layout';
 import { Footer } from '@/components/layout/Footer';
 import { Hero } from '@/components/sections/Hero';
 import { Projects } from '@/components/sections/Projects';
+import { Skills } from '@/components/sections/Skills';
 import { WorkExperience } from '@/components/sections/WorkExperience';
 
 export interface HomeProps {
@@ -13,7 +14,7 @@ export interface HomeProps {
 export function Home({ className }: HomeProps) {
   const { hash, key } = useLocation();
   useEffect(() => {
-    if (hash !== '#work' && hash !== '#projects' && hash !== '#contact') return;
+    if (hash !== '#work' && hash !== '#projects' && hash !== '#skills' && hash !== '#contact') return;
     const section = document.getElementById(hash.slice(1));
     section?.focus({ preventScroll: true });
     section?.scrollIntoView({ block: 'start' });
@@ -25,6 +26,7 @@ export function Home({ className }: HomeProps) {
         <>
           <Hero replayKey={replayKey} />
           <WorkExperience />
+          <Skills />
           <Projects />
         </>
       )}
