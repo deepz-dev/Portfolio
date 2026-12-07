@@ -12,7 +12,7 @@ export interface ThemeSwitchProps {
 }
 
 type DocumentWithViewTransition = Document & {
-  startViewTransition?: (updateCallback: () => void) => { finished: Promise<void> };
+  startViewTransition?: (updateCallback: () => void) => { ready: Promise<void> };
 };
 
 export function ThemeSwitch({ iconSize = 16, className }: ThemeSwitchProps) {
@@ -45,10 +45,14 @@ export function ThemeSwitch({ iconSize = 16, className }: ThemeSwitchProps) {
     rootStyle.setProperty('--vt-y', `${y}px`);
     rootStyle.setProperty('--vt-r', `${maxRadius}px`);
 
-    doc.startViewTransition(() => {
+    const transition = doc.startViewTransition(() => {
       flushSync(() => {
         toggleTheme();
       });
+    });
+    void transition.ready.catch((error: unknown) => {
+      // A viewport resize can skip the animation after the theme has updated.
+      if (!(error instanceof DOMException && error.name === 'InvalidStateError')) throw error;
     });
   };
 

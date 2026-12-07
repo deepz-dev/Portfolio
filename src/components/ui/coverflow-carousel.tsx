@@ -1,13 +1,17 @@
 import { useState, useRef, type KeyboardEvent } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ProjectCover } from '@/components/ui/ProjectCover';
+import type { Project } from '@/data/projects';
 import { useSound } from '@/hooks/useSound';
-import type { Project } from '@/types';
+import { rememberProjectList } from '@/lib/projectScroll';
 
 export function CoverflowCarousel({ items }: { items: readonly Project[] }) {
   const [index, setIndex] = useState(0);
   const dragged = useRef(false);
   const { playTap } = useSound();
+  const { key } = useLocation();
   const current = items[index];
   if (!current) return null;
 
@@ -39,18 +43,23 @@ export function CoverflowCarousel({ items }: { items: readonly Project[] }) {
         }}
       >
         {items.map((project, itemIndex) => {
-          const offset = itemIndex - index;
-          const position = offset === 0 ? 'active' : offset === -1 ? 'left' : offset === 1 ? 'right' : 'hidden';
+          const position = itemIndex === index ? 'active'
+            : itemIndex === (index + 1) % items.length ? 'right'
+            : itemIndex === (index - 1 + items.length) % items.length ? 'left'
+            : 'hidden';
           return (
-            <div className="project-cover" data-position={position} key={project.id}>
-              {project.imageUrl && (
-                <img src={project.imageUrl} alt={offset === 0 ? `${project.title} project preview` : ''}
-                  loading="lazy" decoding="async" draggable={false} />
-              )}
-              {Math.abs(offset) === 1 && (
-                <button type="button" className="project-cover-select" tabIndex={-1}
-                  aria-label={`Show ${project.title}`} onClick={() => {
-                    if (!dragged.current) select(itemIndex);
+            <div className="project-cover" data-position={position} key={project.slug}>
+              <ProjectCover project={project} decorative />
+              {position !== 'hidden' && (
+                <Link className="project-cover-select" to={`/projects/${project.slug}`}
+                  state={{ projectListKey: key }} aria-label={`View ${project.name} project`}
+                  draggable={false} onClick={event => {
+                    if (event.detail > 0 && dragged.current) {
+                      event.preventDefault();
+                      return;
+                    }
+                    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) rememberProjectList(key);
+                    playTap('projectNext');
                   }} />
               )}
             </div>
@@ -59,8 +68,8 @@ export function CoverflowCarousel({ items }: { items: readonly Project[] }) {
       </motion.div>
       <div className="project-carousel-footer">
         <div className="project-caption" aria-live="polite" aria-atomic="true">
-          <h3 className="work-display">{current.title}</h3>
-          <p>{current.description}</p>
+          <h3 className="work-display">{current.name}</h3>
+          <p>{current.oneLiner}</p>
         </div>
         {items.length > 1 && (
           <div className="project-controls">

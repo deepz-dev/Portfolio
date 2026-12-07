@@ -14,7 +14,7 @@ export function AppRoutes({ className }: AppRoutesProps) {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/design" element={<Design />} />
-        <Route path="/projects/:id" element={<ProjectDetail />} />
+        <Route path="/projects/:slug" element={<ProjectDetail />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>

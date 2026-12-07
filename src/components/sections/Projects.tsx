@@ -9,8 +9,6 @@ export interface ProjectsProps {
 }
 
 export function Projects({ className }: ProjectsProps) {
-  if (!projects.length) return null;
-
   return (
     <section id="projects" className={cn('projects-section', className)} aria-labelledby="projects-heading" tabIndex={-1}>
       <Container className="projects-interior">

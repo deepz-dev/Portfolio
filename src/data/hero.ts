@@ -3,7 +3,7 @@ import type { HeroContent } from '@/types';
 
 export const heroContent: HeroContent = {
   wordmark: 'PRADEEP (c)2026',
-  nav: [{ label: 'Work', href: '#work' }, { label: 'Contact', href: '#contact' }],
+  nav: [{ label: 'Work', href: '#projects' }, { label: 'Contact', href: '#contact' }],
   timezone: 'Asia/Kolkata',
   timezoneLabel: 'IST',
   name: 'PRADEEP',

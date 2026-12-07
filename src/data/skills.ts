@@ -54,7 +54,7 @@ export const skills: Skill[] = [
   { id: 'jwt', name: 'JWT', category: 'Backend', x: 0.568, y: 0.516, tier: 'support', paper: 'index', icon: siJsonwebtokens, brand: '#D63AFF',
     oneLiner: 'A compact format for transmitting claims between parties.', usedIn: ['RELAY'] },
   { id: 'mongodb', name: 'MongoDB', category: 'Databases', x: 0.695, y: 0.155, tier: 'core', paper: 'kraft', icon: siMongodb, brand: '#47A248',
-    oneLiner: 'A database that stores records as flexible documents.', usedIn: ['RELAY'] },
+    oneLiner: 'A database that stores records as flexible documents.', usedIn: [] },
   { id: 'postgresql', name: 'PostgreSQL', category: 'Databases', x: 0.708, y: 0.345, tier: 'core', paper: 'graph', icon: siPostgresql, brand: '#4169E1',
     oneLiner: 'An open-source relational database with SQL support.' },
   { id: 'supabase', name: 'Supabase', category: 'Databases', x: 0.708, y: 0.535, tier: 'core', paper: 'ruled-torn', icon: siSupabase, brand: '#3ECF8E',
