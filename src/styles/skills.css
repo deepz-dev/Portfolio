@@ -275,16 +275,20 @@
 }
 .case-board[data-compact="true"] .case-filter-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: 2px;
 }
 .case-board[data-compact="true"] .case-filter-label { min-height: 44px; }
 .case-board[data-compact="true"] .wall-pool { display: none; }
 .case-board[data-compact="true"] .skill-node {width:auto;}
 .case-board[data-compact="true"] .skill-card {height:auto;min-height:76px;}
-.case-board[data-compact="true"] .case-cluster {grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:.8rem;}
+.case-board[data-compact="true"] .case-cluster {grid-template-columns:repeat(auto-fill,minmax(min(100%, 5.6rem),1fr));gap:.6rem;}
 .case-board[data-compact="true"] .case-tape {padding:.35rem .8rem;}
-.wall-links {display:block;color:#eddcc0;font:.61rem/1.4 'JetBrains Mono',monospace;margin:.3rem .2rem;}
+.case-board[data-compact="true"] .case-status { justify-content: flex-end; }
+.case-board[data-compact="true"] .case-status > [aria-hidden] { display: none; }
+.case-sheet .case-file-meta button { width: 44px; height: 44px; }
+.case-sheet .case-description { font-size: .875rem; }
+.case-sheet .case-chips button { min-height: 44px; }
 .case-board[data-compact="true"] .skill-logo { width: 25px; height: 25px; }
 .case-board[data-compact="true"] .ink > .skill-logo { filter: none; }
 .case-board[data-compact="true"] .skill-face { font-size: .85rem; }

@@ -74,10 +74,15 @@
 .project-controls .bar-control { background: var(--surface); }
 
 @media (width < 640px) {
-  .project-cover { width: 78%; }
+  .project-cover { width: 86%; border-radius: .85rem; }
   .project-cover[data-position="left"] { transform: translateX(-59%) translateZ(-115px) rotateY(25deg) scale(.88); }
   .project-cover[data-position="right"] { transform: translateX(59%) translateZ(-115px) rotateY(-25deg) scale(.88); }
-  .project-carousel-footer { flex-wrap: wrap; }
+  .project-carousel-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .25rem .5rem; }
+  .project-caption { display: contents; }
+  .project-caption h3 { align-self: center; }
+  .project-caption p { grid-column: 1 / -1; margin: 0; font-size: .95rem; }
+  .project-controls { grid-area: 1 / 2; }
+  .project-controls .bar-control { min-width: 44px; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

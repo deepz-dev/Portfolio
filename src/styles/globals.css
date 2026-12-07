@@ -93,9 +93,19 @@ button:active, a:active { opacity: .78; }
 }
 @media (width < 768px) {
   .bottom-bar b, .bottom-bar .bar-time, .cursor-readout { display: none; }
-  .bottom-bar { padding: 3px 8px; gap: 2px; }
-  .bar-actions { gap: 2px; }
+  .bottom-bar { width: max-content; max-width: calc(100% - 16px); padding: 4px 8px; gap: .5rem; bottom: max(8px, env(safe-area-inset-bottom)); }
+  .bottom-bar > a { justify-content: center; }
+  .bottom-bar .bar-control { min-width: 44px; height: 44px; }
+  .bar-actions { gap: 4px; }
   .bar-control { padding-inline: 3px; }
+  html { scroll-padding-block-end: calc(4.5rem + env(safe-area-inset-bottom)); }
+  :is(.work-section, .skills-section, .projects-section, .repeat-section, .portfolio-footer) > div:first-child {
+    padding-inline: max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-left))
+      max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-right));
+    padding-block-start: 1.5rem;
+    padding-block-end: 1.5rem;
+  }
+  .portfolio-footer > div.footer-interior { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

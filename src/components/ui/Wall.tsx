@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { categories, categoryLabels, skills, type Skill } from '@/data/skills';
-import { highlightedChain, linksFor } from '@/data/edges';
+import { highlightedChain } from '@/data/edges';
 import { useVerletThreads } from '@/hooks/useVerletThreads';
 import { paperShapes } from '@/lib/paperShape';
 import { useSound } from '@/hooks/useSound';
@@ -11,7 +11,7 @@ import { ThreadLayer } from './ThreadLayer';
 import { CaseFile } from './CaseFile';
 import { SoundToggle } from './SoundToggle';
 
-const desktop = '(min-width: 768px) and (any-pointer: fine)';
+const desktop = '(min-width: 1024px) and (min-height: 540px) and (any-pointer: fine)';
 const headerPositions = { Languages: [20, 73.5], Frontend: [15.5, 7.1], Backend: [46, 6.5], Databases: [69.5, 7.7], Tools: [87.5, 6.9] };
 export function Wall() {
   const { playTap } = useSound();
@@ -175,7 +175,6 @@ export function Wall() {
           onPointerLeave={() => setHovered(undefined)}
           onFocus={event => { if (event.currentTarget.matches(':focus-visible')) highlight(skill); }} onBlur={() => setHovered(undefined)}
           onClick={event => { if (!dragged.current || event.detail === 0) open(skill); dragged.current = false; }} />
-        {compact && linksFor(skill.id).length > 0 && <small className="wall-links">Linked to {linksFor(skill.id).map(id => skills.find(s => s.id === id)?.name).join(', ')}</small>}
       </div>
     );
   }

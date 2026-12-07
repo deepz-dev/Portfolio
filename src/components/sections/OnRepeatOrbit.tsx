@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { Music2, Pause, Play, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Music2, Pause, Play, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 import { tracks, type Track } from '@/data/tracks';
 import { useSound } from '@/hooks/useSound';
@@ -76,7 +76,7 @@ export function OnRepeatOrbit() {
   const stageRef = useRef<HTMLDivElement>(null);
   const [frontIndex, setFrontIndex] = useState(0);
   const [announcement, setAnnouncement] = useState('');
-  const [recordCount, setRecordCount] = useState(tracks.length);
+  const stepTrack = useRef<(step: number) => void>();
   const { playTap } = useSound();
   const tap = useRef(playTap);
   useEffect(() => { tap.current = playTap; }, [playTap]);
@@ -92,7 +92,7 @@ export function OnRepeatOrbit() {
     const motion = window.matchMedia(motionQuery);
 
     let geometry = desktop;
-    let positions = positionsFor(cards.length);
+    const positions = positionsFor(cards.length);
     let radiusX = 0;
     let turn = -25;
     let tilt = -10;
@@ -217,24 +217,12 @@ export function OnRepeatOrbit() {
 
     function setLayout() {
       geometry = compact.matches ? mobile : desktop;
-      const count = compact.matches ? Math.min(9, cards.length) : cards.length;
-      if (positions.length !== count) {
-        clickTarget = undefined;
-        featured = undefined;
-      }
       const scale = Math.min(stage!.clientWidth / geometry.width, stage!.clientHeight / geometry.height);
       if (!scale) return;
       radiusX = stage!.clientWidth / (2 * scale) - 78;
-      positions = positionsFor(count);
       stage!.style.setProperty('--orbit-scale', String(scale));
       stage!.style.setProperty('--orbit-width', `${geometry.width}px`);
       stage!.style.setProperty('--orbit-height', `${geometry.height}px`);
-      cards.forEach((card, index) => { card.hidden = index >= count; });
-      if (focused >= count) {
-        cards[focused].removeAttribute('data-front');
-        focused = -1;
-      }
-      setRecordCount(count);
       schedule();
     }
 
@@ -326,6 +314,7 @@ export function OnRepeatOrbit() {
       sync();
     }
 
+    stepTrack.current = step => settle(((featured?.index ?? Math.max(0, focused)) + step + cards.length) % cards.length);
     setLayout();
     if (!motion.matches) {
       ({ turn, tilt } = frontAngle(positions[0]));
@@ -349,6 +338,7 @@ export function OnRepeatOrbit() {
     stage.addEventListener('keydown', keydown);
 
     return () => {
+      stepTrack.current = undefined;
       viewport.disconnect();
       resize.disconnect();
       window.cancelAnimationFrame(request);
@@ -376,7 +366,7 @@ export function OnRepeatOrbit() {
           <header className="repeat-heading">
             <Music2 size={19} aria-hidden="true" />
             <h2 id={heading} className="work-display">On repeat</h2>
-            <span className="repeat-count micro">{recordCount} tracks</span>
+            <span className="repeat-count micro">{tracks.length} tracks</span>
             <span className="repeat-instruction micro">Drag orbit</span>
           </header>
           <div ref={stageRef} className="repeat-stage" role="group" aria-label="Music orbit: drag or use arrow keys" tabIndex={0}>
@@ -402,8 +392,12 @@ export function OnRepeatOrbit() {
           </ul>
           <footer className="repeat-footer micro">
             <span><strong>{front.title}</strong><span> / {front.artist}</span></span>
-            <span>{String(frontIndex + 1).padStart(2, '0')} / {String(recordCount).padStart(2, '0')}</span>
+            <span>{String(frontIndex + 1).padStart(2, '0')} / {String(tracks.length).padStart(2, '0')}</span>
           </footer>
+          <div className="repeat-controls">
+            <button className="bar-control" type="button" aria-label="Previous track" onClick={() => stepTrack.current?.(-1)}><ChevronLeft size={18} /></button>
+            <button className="bar-control" type="button" aria-label="Next track" onClick={() => stepTrack.current?.(1)}><ChevronRight size={18} /></button>
+          </div>
           <p className="sr-only" aria-live="polite">{announcement}</p>
         </div>
       </Container>

@@ -187,12 +187,17 @@
 }
 .repeat-play svg:last-child, [data-front] .repeat-play svg:first-child { display: none; }
 [data-front] .repeat-play svg:last-child { display: block; }
+.repeat-controls { display: none; }
 @media (width < 640px) {
+  .repeat-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; }
+  .repeat-heading, .repeat-stage { grid-column: 1 / -1; }
   .repeat-stage { aspect-ratio: 585 / 560; max-block-size: none; }
-  .repeat-heading { gap: .4rem; }
+  .repeat-heading { flex-wrap: wrap; gap: .4rem; }
   .repeat-heading > svg { width: 15px; }
-  .repeat-count, .repeat-instruction { font-size: .57rem; }
-  .repeat-footer { font-size: .64rem; gap: .5rem; }
+  .repeat-count, .repeat-instruction { font-size: .625rem; }
+  .repeat-footer { display: grid; gap: .2rem; font-size: .72rem; }
+  .repeat-controls { display: flex; align-self: center; gap: .25rem; padding-top: .75rem; }
+  .repeat-controls button { height: 44px; min-width: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .repeat-record-face { transition: none; }

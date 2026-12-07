@@ -53,6 +53,12 @@
 .footer-meta > div { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; }
 .footer-top { border-color: var(--border); }
 
+@container (max-width: 419px) {
+  .footer-actions { display: grid; }
+  .footer-meta { align-items: start; }
+  .footer-meta > div { display: grid; gap: .25rem; }
+}
+
 @container (min-width: 820px) {
   .work-card.footer-panel { grid-template-columns: minmax(0, 1fr) auto; }
   .footer-actions { justify-content: flex-end; }

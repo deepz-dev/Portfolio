@@ -100,7 +100,7 @@
   .experience-toggle { grid-template-columns: 48px minmax(0, 1fr) 16px; }
   .experience-logo, .experience-chevron { grid-row: 1 / span 2; }
   .experience-chevron { grid-column: 3; }
-  .experience-dates { grid-column: 2; }
+  .experience-dates { grid-column: 2; text-align: start; }
 }
 
 .experience-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
@@ -219,6 +219,14 @@
   border: 1px solid var(--border-strong);
   color: var(--text);
   background: var(--surface-elevated);
+}
+
+@container work (max-width: 639.99px) {
+  .work-card { padding: 1rem; }
+  .experience-points li { font-size: .94rem; }
+  .github-header { align-items: start; }
+  .github-title { flex-wrap: wrap; }
+  .github-period select, .github-footer a, .github-error button { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
