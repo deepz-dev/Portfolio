@@ -129,11 +129,13 @@
 .experience-tags li { border: 1px solid var(--border-strong); padding: .2rem .45rem; text-transform: none; }
 
 .github-card {
-  --github-orange: #f78a35;
+  --gh-0: #161b22; --gh-1: #0e4429; --gh-2: #006d32; --gh-3: #26a641; --gh-4: #39d353;
   display: flex;
   flex-direction: column;
 }
-[data-theme="light"] .github-card { --github-orange: #bb4b0e; }
+[data-theme="light"] .github-card {
+  --gh-0: var(--border); --gh-1: #9be9a8; --gh-2: #40c463; --gh-3: #30a14e; --gh-4: #216e39;
+}
 .github-header, .github-footer {
   display: flex;
   align-items: center;
@@ -182,12 +184,12 @@
   display: block;
   aspect-ratio: 1;
   border-radius: 2px;
-  background: var(--border);
+  background: var(--gh-0);
 }
-.github-cell[data-level="1"] { background: color-mix(in srgb, var(--github-orange) 32%, var(--surface)); }
-.github-cell[data-level="2"] { background: color-mix(in srgb, var(--github-orange) 52%, var(--surface)); }
-.github-cell[data-level="3"] { background: color-mix(in srgb, var(--github-orange) 76%, var(--surface)); }
-.github-cell[data-level="4"] { background: var(--github-orange); }
+.github-cell[data-level="1"] { background: var(--gh-1); }
+.github-cell[data-level="2"] { background: var(--gh-2); }
+.github-cell[data-level="3"] { background: var(--gh-3); }
+.github-cell[data-level="4"] { background: var(--gh-4); }
 .github-calendar .github-cell:hover { outline: 1px solid var(--text); }
 .github-swatches { display: inline-flex; gap: 2px; }
 .github-swatches .github-cell { width: 8px; }
