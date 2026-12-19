@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useSound } from '@/hooks/useSound';
 import { Container } from '@/components/ui/Container';
 import { ExperienceCard } from '@/components/ui/ExperienceCard';
 import { GithubContributions } from '@/components/ui/GithubContributions';
@@ -7,6 +9,12 @@ import '@/styles/work-experience.css';
 
 export function WorkExperience() {
   const reducedMotion = useReducedMotion();
+  const [open, setOpen] = useState(true);
+  const { playTap } = useSound();
+  function toggle() {
+    setOpen(current => !current);
+    playTap(open ? 'collapse' : 'expand');
+  }
   const reveal = (index: number) => ({
     initial: reducedMotion ? false as const : { opacity: 0, y: 14 },
     whileInView: { opacity: 1, y: 0 },
@@ -25,12 +33,12 @@ export function WorkExperience() {
           <div className="experience-list">
             {experience.map((entry, index) => (
               <motion.div key={entry.id} {...reveal(index)}>
-                <ExperienceCard experience={entry} defaultOpen={index === 0} />
+                <ExperienceCard experience={entry} open={open} onToggle={toggle} />
               </motion.div>
             ))}
           </div>
           <motion.div {...reveal(experience.length)}>
-            <GithubContributions />
+            <GithubContributions open={open} onToggle={toggle} />
           </motion.div>
         </div>
       </Container>

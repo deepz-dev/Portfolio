@@ -38,9 +38,8 @@ export function CaseFile({ skill, mobile, reduced, style, onClose, onJump }:
       transition={{ type: 'spring', stiffness: 350, damping: 25 }}>
       <span className="case-pin" aria-hidden="true" />
       <header className="micro case-file-meta">
-        <span>Case file No. {String(skills.indexOf(skill) + 1).padStart(2, '0')} / {skills.length}</span>
         <span className="case-category-stamp">{skill.category}{skill.level && ` / ${skill.level}`}</span>
-        <button type="button" aria-label="Close case file" ref={close} onClick={onClose}><X size={17} /></button>
+        <button type="button" aria-label="Close skill" ref={close} onClick={onClose}><X size={17} /></button>
       </header>
       <h3 id={title} className="work-display"><SkillLogo skill={skill} />{skill.name}</h3>
       <p className="case-description">
@@ -52,8 +51,7 @@ export function CaseFile({ skill, mobile, reduced, style, onClose, onJump }:
         )}
       </p>
       <div className="case-file-uses">
-        {skill.usedIn ? <div className="case-chips"><strong>Used in</strong>{skill.usedIn.map(item => <span key={item}>{item}<svg aria-hidden="true" viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M95 8C86 0 13 0 4 9S12 26 54 24 102 19 96 8L89 5" /></svg></span>)}</div>
-          : <p className="case-handwriting">Used in: not yet filed</p>}
+        {skill.usedIn?.length ? <div className="case-chips"><strong>Used in</strong>{skill.usedIn.map(item => <span key={item}>{item}<svg aria-hidden="true" viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M95 8C86 0 13 0 4 9S12 26 54 24 102 19 96 8L89 5" /></svg></span>)}</div> : null}
         {linksFor(skill.id).length > 0 && (
           <div className="case-chips"><strong>Linked to</strong>
             {linksFor(skill.id).map(id => {

@@ -9,13 +9,14 @@ import { cn } from '@/lib/utils';
 export interface ThemeSwitchProps {
   iconSize?: number;
   className?: string;
+  textOnly?: boolean;
 }
 
 type DocumentWithViewTransition = Document & {
   startViewTransition?: (updateCallback: () => void) => { ready: Promise<void> };
 };
 
-export function ThemeSwitch({ iconSize = 16, className }: ThemeSwitchProps) {
+export function ThemeSwitch({ iconSize = 16, className, textOnly }: ThemeSwitchProps) {
   const { theme, toggleTheme } = useTheme();
   const { playTap } = useSound();
 
@@ -55,6 +56,15 @@ export function ThemeSwitch({ iconSize = 16, className }: ThemeSwitchProps) {
       if (!(error instanceof DOMException && error.name === 'InvalidStateError')) throw error;
     });
   };
+
+  if (textOnly) {
+    return (
+      <button type="button" className={className} onClick={handleClick}
+        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+        Theme <small>{theme}</small>
+      </button>
+    );
+  }
 
   return (
     <motion.button

@@ -9,10 +9,6 @@
     <title>Pradeep — Full Stack Developer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Special+Elite&family=Space+Grotesk:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
     <script>
       (function () {
         try {
@@ -24,8 +20,48 @@
         }
       })();
     </script>
+    <!-- The signature can paint before React and the web fonts arrive. -->
+    <style>
+      #intro { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        #intro.running {
+          position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+          background: #0a0a0a; color: #f6eddc; pointer-events: none;
+        }
+        #intro.running.leaving { animation: intro-out .28s ease forwards; }
+        [data-theme="light"] #intro.running { background: #e6e4df; color: #151515; }
+        #intro .signature {
+          display: flex; align-items: center; overflow: hidden;
+          font: 600 clamp(26px, 3vw, 40px)/1.2 Consolas, monospace; letter-spacing: -.06em;
+        }
+        .signature::before, .signature::after {
+          content: ''; height: .9em; width: .2em; border: 1.5px solid; border-right: 0;
+          margin-right: .36em; animation: unfold .52s cubic-bezier(.22,1,.36,1) both;
+        }
+        .signature::after { scale: -1 1; margin: 0 0 0 .36em; }
+        .signature span { animation: type-in .44s cubic-bezier(.2,.8,.2,1) calc(.1s + var(--i) * 55ms) both; }
+        @keyframes unfold { from { transform: translateX(1.65em); opacity: 0; } }
+        @keyframes type-in { from { transform: translateY(110%); } }
+        @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Special+Elite&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'"
+    />
   </head>
   <body>
+    <div id="intro" aria-hidden="true">
+      <div class="signature">
+        <span style="--i:0">d</span><span style="--i:1">e</span><span style="--i:2">e</span>
+        <span style="--i:3">p</span><span style="--i:4">z</span>
+      </div>
+    </div>
+    <script>
+      if (location.pathname === '/' && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.getElementById('intro').className = 'running';
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

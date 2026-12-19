@@ -22,9 +22,9 @@ const SoundContext = createContext<SoundContextValue | null>(null);
 
 function getInitialSoundEnabled(): boolean {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'true';
+    return localStorage.getItem(STORAGE_KEY) !== 'false';
   } catch {
-    return false;
+    return true;
   }
 }
 

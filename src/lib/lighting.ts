@@ -1,6 +1,6 @@
 export interface Point { x: number; y: number }
 
-export function lightPaper(card: HTMLElement, point: Point, pivot: Point, pool: Point,
+export function lightPaper(card: HTMLElement, paper: HTMLElement, point: Point, pivot: Point, pool: Point,
   width: number, height: number, lift: boolean, focused: boolean) {
   const dx = point.x - pivot.x, dy = point.y - pivot.y;
   const distance = Math.max(1, Math.hypot(dx, dy));
@@ -9,7 +9,7 @@ export function lightPaper(card: HTMLElement, point: Point, pivot: Point, pool: 
   const lit = focused ? .99 : 1 - .49 * smooth;
   const length = 3 + distance / height * 7 + (lift ? 7 : 0);
   const style = card.style;
-  style.setProperty('--lit', lit.toFixed(3));
+  paper.style.setProperty('--lit', lit.toFixed(2));
   style.setProperty('--shadow-x', (dx / distance * length).toFixed(1) + 'px');
   style.setProperty('--shadow-y', (dy / distance * length).toFixed(1) + 'px');
   style.setProperty('--shadow-blur', (length * .65).toFixed(1) + 'px');

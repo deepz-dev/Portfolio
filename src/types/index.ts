@@ -58,9 +58,9 @@ export interface HeroContent {
   timezone: string;
   timezoneLabel: string;
   headline: string;
+  headlineFocus: string;
   stack: string;
   location: string;
-  nav: HeroCta[];
   photoSrc: string;
   photoAlt: string;
   primaryCta: HeroCta;

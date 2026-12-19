@@ -68,14 +68,15 @@ html:has(.hero-stage) { scrollbar-width: none; }
   }
 }
 
+.hero-stage:focus { outline: none; }
 .hero-role { grid-area: role; }
 .hero-headline {
   grid-area: headline;
-  max-width: 22ch;
   font: 600 clamp(24px, 2.75cqw, 72px)/1.1 'Space Grotesk', sans-serif;
   letter-spacing: -.045em;
 }
-.hero-tagline { grid-area: tagline; max-width: 46ch; }
+.hero-headline strong { font-weight: 700; }
+.hero-tagline { grid-area: tagline; max-width: 46ch; text-wrap: pretty; }
 .hero-stack { grid-area: stack; }
 .hero-tagline, .hero-stack { color: var(--text-muted); }
 .hero-stage :is(.hero-role, .hero-stack, .hero-links) { font-size: clamp(11px, .88cqw, 24px); }
@@ -141,8 +142,11 @@ html:has(.hero-stage) { scrollbar-width: none; }
     padding-block-end: calc(5rem + env(safe-area-inset-bottom));
   }
   .hero-portrait { width: min(74%, 28svh, 16rem); }
-  #hero-title { font-size: min(22cqw, 8rem); }
-  .hero-headline { font-size: clamp(1.5rem, 5.7cqw, 2.1rem); }
+  /* Leave a clear lane for the floating menu beside the mobile name and copy. */
+  #hero-title { font-size: min(calc(24cqw - 18px), 8rem); }
+  .hero-stage :is(.hero-role, .hero-headline, .hero-tagline) { padding-right: 44px; }
+  .hero-stage .hero-role { font-size: clamp(10px, 3.1cqw, 11px); letter-spacing: .025em; }
+  .hero-headline { font-size: clamp(1.25rem, 5.5cqw, 2.1rem); }
   .hero-tagline { font-size: 1rem; line-height: 1.5; }
   .hero-links { grid-template-columns: 1.08fr .85fr 1.07fr; }
   .hero-links a:first-child { grid-column: auto; }
@@ -195,9 +199,9 @@ html:has(.hero-stage) { scrollbar-width: none; }
   .hero-portrait { width: min(100%, 54svh); }
 }
 
-@keyframes hero-rise {
-  from { transform: translateY(24px); opacity: 0; }
-}
+.hero-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+.hero-word > span { display: block; }
+.hero-stack > span { display: inline-block; white-space: pre; }
 
 @keyframes decode-glyph {
   0%, 60% { opacity: .34; }
@@ -210,13 +214,13 @@ html:has(.hero-stage) { scrollbar-width: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-portrait figure { animation: hero-rise .55s ease-out both; }
-  .decrypted-letter { opacity: 0; }
-  .decrypted-text[data-started] .decrypted-glyph {
+  .hero-stage[data-reveal] .decrypted-glyph {
     animation-name: decode-glyph;
     animation-timing-function: ease-out;
   }
-  .decrypted-text[data-started] .decrypted-letter {
-    animation: decode-letter 260ms cubic-bezier(.22, 1, .36, 1) forwards;
+  .hero-stage[data-reveal] .decrypted-letter {
+    opacity: 0;
+    animation-name: decode-letter;
+    animation-fill-mode: forwards;
   }
 }

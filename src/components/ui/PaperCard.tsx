@@ -3,6 +3,9 @@ import type { Skill } from '@/data/skills';
 import { paperShapes } from '@/lib/paperShape';
 
 export function SkillLogo({ skill }: { skill: Skill }) {
+  if (typeof skill.icon === 'string') {
+    return <span className="skill-logo skill-monogram" aria-hidden="true">{skill.icon}</span>;
+  }
   return <svg className="skill-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={skill.icon.path} /></svg>;
 }
 

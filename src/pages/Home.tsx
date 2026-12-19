@@ -24,6 +24,7 @@ export function Home({ className }: HomeProps) {
       return;
     }
     if (hash === '#top') {
+      document.getElementById('top')?.focus({ preventScroll: true });
       window.scrollTo({ top: 0 });
       return;
     }

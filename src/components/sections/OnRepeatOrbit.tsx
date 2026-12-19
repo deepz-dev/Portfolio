@@ -1,19 +1,22 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { ChevronLeft, ChevronRight, Music2, Pause, Play, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, MoveHorizontal, Music2, Pause, Play } from 'lucide-react';
+import { siSpotify } from 'simple-icons';
 import { Container } from '@/components/ui/Container';
+import { RecordArt } from '@/components/ui/RecordArt';
+import { RepeatLandscape } from '@/components/ui/RepeatLandscape';
 import { tracks, type Track } from '@/data/tracks';
 import { useSound } from '@/hooks/useSound';
+import { watchScene } from '@/lib/sceneActivity';
 import '@/styles/on-repeat.css';
 
 const radians = Math.PI / 180;
 const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-const compactQuery = '(width < 640px)';
+const compactQuery = '(width < 640px), (pointer: coarse) and (orientation: landscape) and (height < 540px)';
 const motionQuery = '(prefers-reduced-motion: reduce)';
 const portrait = `${import.meta.env.BASE_URL}portrait/listening-at-dusk.webp`;
-const sky = `${import.meta.env.BASE_URL}portrait/sky.webp`;
 
 const desktop = { width: 1140, height: 655, radiusY: 217, radiusZ: 205 };
-const mobile = { width: 585, height: 560, radiusY: 164, radiusZ: 125 };
+const mobile = { width: 585, height: 560, radiusY: 194, radiusZ: 85 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const shortestTurn = (from: number, to: number) => ((to - from + 540) % 360 + 360) % 360 - 180;
@@ -48,26 +51,26 @@ const leafPositions = [
   [470, 106, 75], [204, -227, -75], [-135, 196, 140],
 ];
 
+const trackUrl = (track: Track) => `https://open.spotify.com/track/${track.id}`;
+
 function RecordCard({ track, index }: { track: Track; index: number }) {
   return (
-    <div className="repeat-record" data-record={index}
-      style={{ '--record-tint': track.tint, '--record-angle': `${index * 37 + 14}deg` } as CSSProperties}>
+    <a className="repeat-record" data-record={index} href={trackUrl(track)}
+      aria-label={`Open ${track.title} by ${track.artist} on Spotify`}
+      target="_blank" rel="noopener noreferrer" draggable={false} tabIndex={-1}
+      style={{ '--record-tint': track.tint } as CSSProperties}>
       <div className="repeat-record-face">
-        <div className="repeat-cover">
-          {track.cover ? <img src={track.cover} alt="" width={118} height={110} loading="lazy" decoding="async" /> : <i />}
-        </div>
+        <RecordArt id={track.id} />
         <div className="repeat-record-info">
-          <strong>{track.title}</strong>
+          <strong data-long={track.title.length > 22}>{track.title}</strong>
           <span>{track.artist}</span>
         </div>
-        <div className="repeat-progress"><i /></div>
-        <div className="repeat-glyphs">
-          <Shuffle /><SkipBack />
-          <span className="repeat-play"><Play /><Pause /></span>
-          <SkipForward />
+        <div className="repeat-label" aria-hidden="true">
+          <span>NO. {String(index + 1).padStart(2, '0')}</span>
+          <i /><ArrowUpRight size={15} />
         </div>
       </div>
-    </div>
+    </a>
   );
 }
 
@@ -76,6 +79,9 @@ export function OnRepeatOrbit() {
   const stageRef = useRef<HTMLDivElement>(null);
   const [frontIndex, setFrontIndex] = useState(0);
   const [announcement, setAnnouncement] = useState('');
+  const [paused, setPaused] = useState(false);
+  const resumeOrbit = useRef<() => void>();
+  const pausedRef = useRef(false);
   const stepTrack = useRef<(step: number) => void>();
   const { playTap } = useSound();
   const tap = useRef(playTap);
@@ -85,13 +91,19 @@ export function OnRepeatOrbit() {
     const stage = stageRef.current;
     if (!stage) return;
     const picture = stage.querySelector<HTMLElement>('.repeat-portrait');
-    if (!picture) return;
-    const cards = Array.from(stage.querySelectorAll<HTMLElement>('[data-record]'));
+    const cards = Array.from(stage.querySelectorAll<HTMLAnchorElement>('[data-record]'));
+    const faces = cards.map(card => card.querySelector<HTMLElement>('.repeat-record-face')!);
+    const lighting = cards.map(() => -1);
     const leaves = Array.from(stage.querySelectorAll<SVGSVGElement>('.repeat-leaf'));
     const compact = window.matchMedia(compactQuery);
     const motion = window.matchMedia(motionQuery);
-
+    if (!picture) return;
+    const cardPanel = stage.closest<HTMLElement>('.repeat-card');
+    const link = cardPanel?.querySelector<HTMLAnchorElement>('.repeat-footer a');
     let geometry = desktop;
+    const trackAngle = 360 / cards.length;
+    let dragDegreesPerPixel = .32;
+    let suppressClick = false;
     const positions = positionsFor(cards.length);
     let radiusX = 0;
     let turn = -25;
@@ -136,20 +148,38 @@ export function OnRepeatOrbit() {
       let currentDepth = -Infinity;
 
       positions.forEach((point, index) => {
-        const x = point.x * turnCos + point.z * turnSin;
+        let x = point.x * turnCos + point.z * turnSin;
         const turnZ = point.z * turnCos - point.x * turnSin;
-        const y = point.y * tiltCos - turnZ * tiltSin;
-        const depth = turnZ * tiltCos + point.y * tiltSin;
+        let y = point.y * tiltCos - turnZ * tiltSin;
+        let depth = turnZ * tiltCos + point.y * tiltSin;
+        const card = cards[index];
+        let opacity = 1;
+        if (geometry === mobile) {
+          // Keep the five nearest records on an arc around the portrait.
+          const offset = shortestTurn(0, index * trackAngle + turn) / trackAngle;
+          const hidden = Math.abs(offset) >= 2.95;
+          if (card.hidden !== hidden) card.hidden = hidden;
+          if (hidden) return;
+          const angle = offset * 57 * radians;
+          x = Math.sin(angle);
+          depth = Math.cos(angle);
+          y = depth;
+          opacity = clamp((2.95 - Math.abs(offset)) / .45, 0, 1);
+        }
         if (depth > deepest) { deepest = depth; lead = index; }
         if (index === focused) currentDepth = depth;
-        const card = cards[index];
         // Rotate on a unit sphere first so the orbit keeps its full width at every angle.
         card.style.transform = `translate3d(${x * radiusX}px,${y * geometry.radiusY}px,${depth * geometry.radiusZ}px)
           rotateY(${x * 27}deg) rotateX(${y * -13}deg)
-          rotateZ(${point.roll}deg) scale(${point.scale * .84})`;
-        const light = clamp(.5 + depth * .43, 0, 1) ** 1.2;
-        card.style.setProperty('--record-alpha', String(.28 + .72 * light));
-        card.style.setProperty('--record-light', String(.65 + .35 * light));
+          rotateZ(${geometry === mobile ? x * 8 : point.roll}deg) scale(${geometry === mobile ? .69 : point.scale * .84})`;
+        card.style.opacity = String(opacity);
+        // Keep depth shading, without invalidating every descendant for sub-pixel changes.
+        const light = Math.round(100 * clamp(.5 + depth * .43, 0, 1) ** 1.2) / 100;
+        if (lighting[index] !== light) {
+          lighting[index] = light;
+          faces[index].style.setProperty('--record-alpha', String(.28 + .72 * light));
+          faces[index].style.setProperty('--record-light', String(.65 + .35 * light));
+        }
       });
 
       if (featured) lead = featured.index;
@@ -183,7 +213,8 @@ export function OnRepeatOrbit() {
       request = 0;
       const delta = previous ? clamp((now - previous) / 1000, 0, .05) : 0;
       previous = now;
-      elapsed += delta;
+      const running = !motion.matches && !pausedRef.current;
+      if (running) elapsed += delta;
 
       if (clickTarget) {
         clickTarget.elapsed += delta;
@@ -192,7 +223,7 @@ export function OnRepeatOrbit() {
         turn = clickTarget.fromTurn + (clickTarget.turn - clickTarget.fromTurn) * progress;
         tilt = clickTarget.fromTilt + (clickTarget.tilt - clickTarget.fromTilt) * progress;
         if (t >= 1) clickTarget = undefined;
-      } else if (!motion.matches && !pointer) {
+      } else if (running && !pointer && !stage!.matches(':focus-visible') && !link?.matches(':focus, :hover')) {
         tempo += ((hovering ? 1.5 : 5) - tempo) * (1 - Math.exp(-delta * 7.5));
         turn = (turn + (tempo + coast) * delta) % 360;
         coast *= Math.exp(-delta * 3);
@@ -200,7 +231,8 @@ export function OnRepeatOrbit() {
       }
 
       draw(delta);
-      if (!motion.matches) schedule();
+      if (running || clickTarget) schedule();
+      else previous = 0;
     }
 
     function schedule() {
@@ -208,7 +240,7 @@ export function OnRepeatOrbit() {
     }
 
     function sync() {
-      stage!.dataset.running = String(visible && !document.hidden && !motion.matches);
+      stage!.toggleAttribute('data-in-view', visible && !document.hidden);
       if (!visible || document.hidden) {
         window.cancelAnimationFrame(request);
         request = previous = 0;
@@ -216,10 +248,20 @@ export function OnRepeatOrbit() {
     }
 
     function setLayout() {
-      geometry = compact.matches ? mobile : desktop;
+      const next = compact.matches ? mobile : desktop;
+      if (geometry !== next) {
+        geometry = next;
+        clickTarget = undefined;
+        featured = undefined;
+        coast = 0;
+        const index = Math.max(0, focused);
+        turn = compact.matches ? -index * trackAngle : frontAngle(positions[index]).turn;
+        cards.forEach(card => { card.hidden = false; });
+      }
       const scale = Math.min(stage!.clientWidth / geometry.width, stage!.clientHeight / geometry.height);
       if (!scale) return;
-      radiusX = stage!.clientWidth / (2 * scale) - 78;
+      radiusX = stage!.clientWidth / (2 * scale) - (compact.matches ? 58 : 78);
+      dragDegreesPerPixel = compact.matches ? 95 / Math.min(stage!.clientWidth, stage!.clientHeight) : .32;
       stage!.style.setProperty('--orbit-scale', String(scale));
       stage!.style.setProperty('--orbit-width', `${geometry.width}px`);
       stage!.style.setProperty('--orbit-height', `${geometry.height}px`);
@@ -227,7 +269,7 @@ export function OnRepeatOrbit() {
     }
 
     function settle(index: number) {
-      const angle = frontAngle(positions[index]);
+      const angle = compact.matches ? { turn: -index * trackAngle, tilt: 0 } : frontAngle(positions[index]);
       coast = 0;
       if (motion.matches) {
         turn = angle.turn;
@@ -249,6 +291,8 @@ export function OnRepeatOrbit() {
       coast = 0;
       pointer = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX,
         y: event.clientY, time: event.timeStamp, record: Number(record?.dataset.record ?? -1), dragging: false };
+      suppressClick = false;
+      (record ?? stage!).setPointerCapture(event.pointerId);
     }
 
     function move(event: PointerEvent) {
@@ -263,10 +307,11 @@ export function OnRepeatOrbit() {
         const dy = Math.abs(event.clientY - pointer.startY);
         if (Math.max(dx, dy) < 6 || (event.pointerType === 'touch' && dx < dy)) return;
         pointer.dragging = true;
+        suppressClick = true;
         stage!.setPointerCapture(event.pointerId);
         stage!.dataset.dragging = '';
       }
-      const dx = (event.clientX - pointer.x) * .32;
+      const dx = (event.clientX - pointer.x) * dragDegreesPerPixel;
       const dy = (event.clientY - pointer.y) * .21;
       turn += dx;
       tilt = clamp(tilt - dy, -28, 28);
@@ -288,14 +333,26 @@ export function OnRepeatOrbit() {
       schedule();
     }
 
+    function preventDragClick(event: MouseEvent) {
+      if (suppressClick && event.detail > 0) event.preventDefault();
+    }
+
     function keydown(event: KeyboardEvent) {
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        cards[focused]?.click();
+        return;
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        stepTrack.current?.(event.key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
+      if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
       event.preventDefault();
       clickTarget = undefined;
       featured = undefined;
       coast = 0;
-      if (event.key === 'ArrowLeft') turn -= 18;
-      if (event.key === 'ArrowRight') turn += 18;
       if (event.key === 'ArrowUp') tilt = clamp(tilt + 9, -28, 28);
       if (event.key === 'ArrowDown') tilt = clamp(tilt - 9, -28, 28);
       schedule();
@@ -307,53 +364,47 @@ export function OnRepeatOrbit() {
       if (motion.matches) {
         clickTarget = undefined;
         featured = undefined;
-        turn = -25;
+        turn = compact.matches ? -Math.max(0, focused) * trackAngle : -25;
         tilt = -10;
         cursorX = cursorY = pictureX = pictureY = 0;
       }
       sync();
     }
 
+    resumeOrbit.current = schedule;
     stepTrack.current = step => settle(((featured?.index ?? Math.max(0, focused)) + step + cards.length) % cards.length);
     setLayout();
     if (!motion.matches) {
-      ({ turn, tilt } = frontAngle(positions[0]));
+      if (!compact.matches) ({ turn, tilt } = frontAngle(positions[0]));
       featured = { index: 0, turn };
     }
     draw(0);
-    const viewport = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+    const unwatch = watchScene(stage, active => { visible = active; sync(); });
     const resize = new ResizeObserver(setLayout);
-    viewport.observe(stage);
     resize.observe(stage);
-    compact.addEventListener('change', setLayout);
-    motion.addEventListener('change', motionChanged);
-    document.addEventListener('visibilitychange', sync);
-    stage.addEventListener('pointerenter', enter);
-    stage.addEventListener('pointerleave', leave);
-    stage.addEventListener('pointerdown', down);
-    stage.addEventListener('pointermove', move);
-    stage.addEventListener('lostpointercapture', end);
-    window.addEventListener('pointerup', end);
-    window.addEventListener('pointercancel', end);
-    stage.addEventListener('keydown', keydown);
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    compact.addEventListener('change', setLayout, options);
+    motion.addEventListener('change', motionChanged, options);
+    stage.addEventListener('pointerenter', enter, options);
+    stage.addEventListener('pointerleave', leave, options);
+    stage.addEventListener('pointerdown', down, options);
+    stage.addEventListener('pointermove', move, options);
+    window.addEventListener('pointerup', end, options);
+    window.addEventListener('pointercancel', end, options);
+    stage.addEventListener('click', preventDragClick, options);
+    stage.addEventListener('keydown', keydown, options);
+    cardPanel?.addEventListener('focusout', schedule, options);
+    link?.addEventListener('pointerleave', schedule, options);
 
     return () => {
+      events.abort();
+      window.clearTimeout(announcementTimer);
+      resumeOrbit.current = undefined;
       stepTrack.current = undefined;
-      viewport.disconnect();
+      unwatch();
       resize.disconnect();
       window.cancelAnimationFrame(request);
-      window.clearTimeout(announcementTimer);
-      compact.removeEventListener('change', setLayout);
-      motion.removeEventListener('change', motionChanged);
-      document.removeEventListener('visibilitychange', sync);
-      stage.removeEventListener('pointerenter', enter);
-      stage.removeEventListener('pointerleave', leave);
-      stage.removeEventListener('pointerdown', down);
-      stage.removeEventListener('pointermove', move);
-      stage.removeEventListener('lostpointercapture', end);
-      window.removeEventListener('pointerup', end);
-      window.removeEventListener('pointercancel', end);
-      stage.removeEventListener('keydown', keydown);
     };
   }, []);
 
@@ -365,15 +416,22 @@ export function OnRepeatOrbit() {
         <div className="work-card repeat-card">
           <header className="repeat-heading">
             <Music2 size={19} aria-hidden="true" />
-            <h2 id={heading} className="work-display">On repeat</h2>
-            <span className="repeat-count micro">{tracks.length} tracks</span>
-            <span className="repeat-instruction micro">Drag orbit</span>
+            <h2 id={heading} className="work-display">My version of touching grass</h2>
+            <span className="repeat-instruction micro"><MoveHorizontal size={16} aria-hidden="true" /> Drag to browse</span>
+            <button type="button" className="bar-control repeat-pause"
+              aria-label={paused ? 'Resume animation' : 'Pause animation'}
+              onClick={() => {
+                pausedRef.current = !paused;
+                setPaused(!paused);
+                if (paused) resumeOrbit.current?.();
+                playTap(paused ? 'expand' : 'collapse');
+              }}>
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
           </header>
-          <div ref={stageRef} className="repeat-stage" role="group" aria-label="Music orbit: drag or use arrow keys" tabIndex={0}>
-            <div className="repeat-sky" aria-hidden="true">
-              <img src={sky} alt="" width={1672} height={941} loading="lazy" decoding="async" />
-            </div>
-            <div className="repeat-world" aria-hidden="true">
+          <div ref={stageRef} className="repeat-stage" role="group" aria-label="Drag or use left and right arrows to browse tracks. Press Enter to open the selection on Spotify." tabIndex={0}>
+            <RepeatLandscape paused={paused} />
+            <div className="repeat-world">
               <div className="repeat-records">
                 {tracks.map((track, index) => <RecordCard track={track} index={index} key={track.id} />)}
               </div>
@@ -387,17 +445,26 @@ export function OnRepeatOrbit() {
               ))}
             </div>
           </div>
-          <ul className="sr-only" aria-label="Tracks">
-            {tracks.map(track => <li key={track.id}>{track.title} / {track.artist}</li>)}
-          </ul>
-          <footer className="repeat-footer micro">
-            <span><strong>{front.title}</strong><span> / {front.artist}</span></span>
-            <span>{String(frontIndex + 1).padStart(2, '0')} / {String(tracks.length).padStart(2, '0')}</span>
+          <footer className="repeat-footer">
+            <div className="repeat-selection">
+              <RecordArt id={front.id} />
+              <div>
+                <strong>{front.title}</strong>
+                <span>{front.artist}</span>
+              </div>
+            </div>
+            <div className="repeat-controls">
+              <button className="bar-control" type="button" aria-label="Previous track" onClick={() => stepTrack.current?.(-1)}><ChevronLeft size={18} /></button>
+              <span className="micro">{String(frontIndex + 1).padStart(2, '0')} <span>/ {tracks.length}</span></span>
+              <button className="bar-control" type="button" aria-label="Next track" onClick={() => stepTrack.current?.(1)}><ChevronRight size={18} /></button>
+            </div>
+            <a href={trackUrl(front)} target="_blank" rel="noopener noreferrer" className="micro"
+              aria-label={`Open ${front.title} by ${front.artist} on Spotify in a new tab`}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d={siSpotify.path} /></svg>
+              Open in Spotify <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </footer>
-          <div className="repeat-controls">
-            <button className="bar-control" type="button" aria-label="Previous track" onClick={() => stepTrack.current?.(-1)}><ChevronLeft size={18} /></button>
-            <button className="bar-control" type="button" aria-label="Next track" onClick={() => stepTrack.current?.(1)}><ChevronRight size={18} /></button>
-          </div>
+          <p className="repeat-credit">Personal picks · Original illustrations · No affiliation with Spotify or the artists.</p>
           <p className="sr-only" aria-live="polite">{announcement}</p>
         </div>
       </Container>

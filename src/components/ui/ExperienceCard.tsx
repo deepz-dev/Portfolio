@@ -1,18 +1,16 @@
 import { useId, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { PortfolioExperience } from '@/data/experience';
-import { useSound } from '@/hooks/useSound';
 
 interface ExperienceCardProps {
   experience: PortfolioExperience;
-  defaultOpen?: boolean;
+  open: boolean;
+  onToggle: () => void;
 }
 
-export function ExperienceCard({ experience, defaultOpen = false }: ExperienceCardProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function ExperienceCard({ experience, open, onToggle }: ExperienceCardProps) {
   const [logoFailed, setLogoFailed] = useState(false);
   const id = useId();
-  const { playTap } = useSound();
 
   return (
     <article className="work-card">
@@ -23,10 +21,7 @@ export function ExperienceCard({ experience, defaultOpen = false }: ExperienceCa
           id={`${id}-heading`}
           aria-expanded={open}
           aria-controls={`${id}-details`}
-          onClick={() => {
-            setOpen(value => !value);
-            playTap(open ? 'collapse' : 'expand');
-          }}
+          onClick={onToggle}
         >
           <span className="experience-logo" aria-hidden="true">
             {logoFailed ? experience.company[0] : (

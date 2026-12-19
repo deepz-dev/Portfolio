@@ -1,34 +1,60 @@
+import { catalog } from './trackCatalog.ts';
+
 export interface Track {
   id: string;
   title: string;
-  artist: string;
-  cover?: string;
+  artist: keyof typeof catalog;
   tint: string;
 }
 
-export const tracks: readonly Track[] = [
-  // TODO: replace with my tracks
-  { id: 'weird', title: "It's Weird and It's Wonderful", artist: 'Glass Animals', tint: '#d99a1a' },
-  // TODO: replace with my tracks
-  { id: 'igor', title: 'IGOR', artist: 'Tyler, The Creator', tint: '#8c1c24' },
-  // TODO: replace with my tracks
-  { id: 'currents', title: 'Currents', artist: 'Tame Impala', tint: '#4b2a3f' },
-  // TODO: replace with my tracks
-  { id: 'blond', title: 'Blond', artist: 'Frank Ocean', tint: '#8c1c24' },
-  // TODO: replace with my tracks
-  { id: 'apocalypse', title: 'Apocalypse', artist: 'Cigarettes After Sex', tint: '#3a3a3e' },
-  // TODO: replace with my tracks
-  { id: 'adults', title: 'The Adults Are Talking', artist: 'The Strokes', tint: '#3b2c28' },
-  // TODO: replace with my tracks
-  { id: 'orange', title: 'Channel ORANGE', artist: 'Frank Ocean', tint: '#e07a10' },
-  // TODO: replace with my tracks
-  { id: 'dimension', title: 'Dimension', artist: 'Khai Dreams', tint: '#5b5f66' },
-  // TODO: replace with my tracks
-  { id: 'enjoyee', title: 'enjoyee', artist: 'Porter Robinson', tint: '#1e2228' },
-  // TODO: replace with my tracks
-  { id: 'nights', title: 'Nights', artist: 'Frank Ocean', tint: '#455d68' },
-  // TODO: replace with my tracks
-  { id: 'eventually', title: 'Eventually', artist: 'Tame Impala', tint: '#6b4858' },
-  // TODO: replace with my tracks
-  { id: 'ode', title: 'Ode to the Mets', artist: 'The Strokes', tint: '#77684b' },
-];
+const regulars = ['Lana Del Rey', 'The Weeknd', 'Harris Jayaraj'] as const;
+const guests = ['Anirudh Ravichander', 'Sai Abhyankkar', 'A.R. Rahman', 'Tame Impala'] as const;
+const storageKey = 'portfolio:on-repeat:previous';
+
+function shuffled<T>(items: readonly T[]) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export function selectTracks(previous: ReadonlySet<string>): Track[] {
+  function pick(artist: Track['artist'], slot: number): Track {
+    const songs = catalog[artist][slot];
+    const fresh = songs.filter(([id]) => !previous.has(id));
+    const choices = fresh.length ? fresh : songs;
+    const [id, title, tint] = choices[Math.floor(Math.random() * choices.length)];
+    return { artist, id, title, tint };
+  }
+
+  const lineup = shuffled(guests);
+  return shuffled([
+    ...regulars.flatMap(artist => catalog[artist].map((_, slot) => pick(artist, slot))),
+    ...lineup.slice(0, 3).map(pick),
+  ]);
+}
+
+// Select once per page load so rerenders and orbit controls keep the same lineup.
+function loadTracks() {
+  const previous = new Set<string>();
+  try {
+    const ids: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? '[]');
+    if (Array.isArray(ids)) {
+      for (const id of ids) if (typeof id === 'string') previous.add(id);
+    }
+  } catch {
+    // Storage may be blocked or contain invalid data.
+  }
+
+  const selection = selectTracks(previous);
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify(selection.map(track => track.id)));
+  } catch {
+    // The shuffle still works without refresh history.
+  }
+  return selection;
+}
+
+export const tracks: readonly Track[] = loadTracks();

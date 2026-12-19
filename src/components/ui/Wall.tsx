@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { categories, categoryLabels, skills, type Skill } from '@/data/skills';
+import { categories, categoryLabels, clusters, skills, type Skill } from '@/data/skills';
 import { highlightedChain } from '@/data/edges';
 import { useVerletThreads } from '@/hooks/useVerletThreads';
 import { paperShapes } from '@/lib/paperShape';
+import { watchScene } from '@/lib/sceneActivity';
 import { useSound } from '@/hooks/useSound';
 import { SkillChecklist, type BoardFilter } from './SkillChecklist';
 import { PaperCard } from './PaperCard';
@@ -12,12 +13,14 @@ import { CaseFile } from './CaseFile';
 import { SoundToggle } from './SoundToggle';
 
 const desktop = '(min-width: 1024px) and (min-height: 540px) and (any-pointer: fine)';
-const headerPositions = { Languages: [20, 73.5], Frontend: [15.5, 7.1], Backend: [46, 6.5], Databases: [69.5, 7.7], Tools: [87.5, 6.9] };
+
 export function Wall() {
   const { playTap } = useSound();
   const reduced = Boolean(useReducedMotion());
   const [compact, setCompact] = useState(() => !window.matchMedia(desktop).matches);
   const [filter, setFilter] = useState<BoardFilter>('All');
+  const [darkBoard, setDarkBoard] = useState(false);
+  const [organized, setOrganized] = useState(false);
   const [intro, setIntro] = useState<'waiting' | 'reveal' | 'done'>('waiting');
   const [hovered, setHovered] = useState<string>();
   const [selected, setSelected] = useState<Skill>();
@@ -27,19 +30,8 @@ export function Wall() {
   const hoverAt = useRef(0);
   const dragged = useRef(false);
   const dragListeners = useRef<AbortController>();
-  const [ready, setReady] = useState(false);
-  const wall = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = wall.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setReady(true); observer.disconnect(); }
-    }, { rootMargin: '320px' });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
   const twang = useCallback(() => playTap('boardTwang'), [playTap]);
-  const springs = useVerletThreads(frame, { filter, focus: selected?.id ?? hovered, staticMode: compact || !ready, reduced, twang });
+  const springs = useVerletThreads(frame, { filter, organized, focus: selected?.id ?? hovered, staticMode: compact, reduced, twang });
   const visible = useMemo(() => new Set(skills.filter(skill => filter === 'All' || skill.category === filter).map(skill => skill.id)), [filter]);
   const highlighted = selected?.id ?? hovered;
   const chain = useMemo(() => highlighted ? highlightedChain(highlighted) : new Set<string>(), [highlighted]);
@@ -61,20 +53,20 @@ export function Wall() {
     const node = frame.current;
     if (reduced || compact) { skipIntro(); return; }
     if (!node || intro !== 'waiting') return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      timers.current.push(window.setTimeout(() => {
+    let start: number;
+    const unwatch = watchScene(node, active => {
+      window.clearTimeout(start);
+      if (!active) return;
+      start = window.setTimeout(() => {
         setIntro('reveal');
         playTap('boardPin');
         for (let i = 1; i < categories.length; i++) {
           timers.current.push(window.setTimeout(() => playTap('boardPin'), i * 180));
         }
         timers.current.push(window.setTimeout(skipIntro, 1300));
-      }, 320));
-    }, { threshold: .15 });
-    observer.observe(node);
-    return () => observer.disconnect();
+      }, 210);
+    });
+    return () => { window.clearTimeout(start); unwatch(); };
   }, [intro, reduced, compact, playTap, skipIntro]);
 
   useEffect(() => () => timers.current.forEach(timer => window.clearTimeout(timer)), []);
@@ -168,6 +160,7 @@ export function Wall() {
       <div key={skill.id} data-skill-node={skill.id} className="skill-node"
         data-filtered={!visible.has(skill.id)} data-focus={highlighted === skill.id ? 'active' : chain.has(skill.id) ? 'related' : highlighted ? 'dim' : 'idle'}
         style={{ '--depth': paperShapes[skill.id].depth, '--pin-delay': `${categories.indexOf(skill.category) * 180 + skills.indexOf(skill) % 5 * 40}ms`,
+          '--pin-x': `${skill.x * 100}cqw`, '--pin-y': `${skill.y * 100}cqh`,
           '--filter-delay': `${Math.round(Math.abs(skill.x - .5) * 210)}ms` } as CSSProperties}>
         <PaperCard skill={skill} disabled={!visible.has(skill.id)} aria-pressed={selected?.id === skill.id}
           onPointerDown={event => start(event, skill)}
@@ -190,13 +183,27 @@ export function Wall() {
   }
 
   return (
-    <div className="case-board" ref={wall} data-ready={ready} data-intro={reduced ? 'done' : intro} data-compact={compact} data-filter={filter}
+    <div className="case-board" data-intro={reduced ? 'done' : intro} data-compact={compact} data-filter={filter}
       onClickCapture={() => { if (intro !== 'done') skipIntro(); }}>
       <div className="case-main">
-        <div className="case-toolbar">
-          <SoundToggle />
-        </div>
-        <div className="case-field" ref={frame} onPointerMove={event => {
+        <header className="work-heading">
+          <h2 className="work-display" id="skills-title">Skills</h2>
+          <span className="micro">Stack</span>
+          <div className="case-toolbar">
+            {!compact && <button type="button" aria-pressed={organized} onClick={() => {
+              springs.pinned.current.clear();
+              setOrganized(value => !value);
+              setSelected(undefined);
+              playTap('boardFilter');
+            }}>Organize</button>}
+            <button type="button" aria-pressed={darkBoard} onClick={() => {
+              setDarkBoard(value => !value);
+              playTap('boardFilter');
+            }}>Dark board</button>
+            <SoundToggle />
+          </div>
+        </header>
+        <div className="case-field" data-dark={darkBoard} ref={frame} onPointerMove={event => {
           if (!coordinates.current) return;
           const rect = event.currentTarget.getBoundingClientRect();
           const pad = (value: number) => String(Math.max(0, Math.round(value))).padStart(4, '0');
@@ -204,18 +211,17 @@ export function Wall() {
         }}>
           <div className="wall-pool" aria-hidden="true" />
           {!compact && <>
-            <i className="spare-pin case-pin" aria-hidden="true" />
             <ThreadLayer visible={visible} chain={chain} />
             <span className="case-sticky case-handwriting case-paper" aria-hidden="true">from database<br />to pixels.</span>
           </>}
-          <SkillChecklist value={filter} onChange={changeFilter} />
+          <SkillChecklist value={filter} onChange={changeFilter} compact={compact} />
           {categories.map(category => {
             if (compact && filter !== 'All' && filter !== category) return null;
-            const [x, y] = headerPositions[category];
+            const { x, y } = clusters[category];
             return <div className="case-cluster" key={category}>
               <h3 className="case-tape case-paper" data-active={filter === category}
-                style={{ '--label-x': `${x}%`, '--label-y': `${y}%` } as CSSProperties}>
-                {category === 'Databases' ? 'Database' : category}<small>{categoryLabels[category]}</small>
+                style={{ '--label-x': `${x * 100}%`, '--label-y': `${y * 100}%` } as CSSProperties}>
+                {category}<small>{categoryLabels[category]}</small>
               </h3>
               {skills.filter(skill => skill.category === category).map(renderCard)}
             </div>;
@@ -224,7 +230,7 @@ export function Wall() {
           {selected && <CaseFile key={selected.id} skill={selected} mobile={compact} reduced={reduced}
             style={noteStyle} onClose={close} onJump={open} />}
         </div>
-        <div className="case-status micro">
+        <div className="board-status micro">
           <span ref={coordinates} aria-hidden="true">X 0000 Y 0000</span>
           <span aria-live="polite">{visible.size} / {skills.length} skills</span>
         </div>

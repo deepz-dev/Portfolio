@@ -68,18 +68,20 @@
   width: min(100%, 42rem);
   margin-inline: auto;
 }
+.project-caption-title { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .8rem; }
 .project-caption h3 { font-size: clamp(1.5rem, 3cqw, 2.25rem); line-height: 1.15; }
 .project-caption p { margin-top: .35rem; color: var(--text-muted); font-size: .875rem; }
 .project-controls { display: flex; flex: none; gap: .4rem; }
 .project-controls .bar-control { background: var(--surface); }
 
-@media (width < 640px) {
-  .project-cover { width: 86%; border-radius: .85rem; }
-  .project-cover[data-position="left"] { transform: translateX(-59%) translateZ(-115px) rotateY(25deg) scale(.88); }
-  .project-cover[data-position="right"] { transform: translateX(59%) translateZ(-115px) rotateY(-25deg) scale(.88); }
+@media (width < 640px), (pointer: coarse) and (orientation: landscape) and (height < 540px) {
+  .project-covers { grid-template-columns: minmax(0, 1fr); perspective: none; padding-block: .35rem 1rem; }
+  .project-cover { width: min(100%, 42rem); aspect-ratio: 2 / 1; border-radius: .6rem; }
+  .project-cover:not([data-position="active"]) { display: none; }
+  .project-cover .case-cover img { object-fit: contain; }
   .project-carousel-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .25rem .5rem; }
   .project-caption { display: contents; }
-  .project-caption h3 { align-self: center; }
+  .project-caption-title { align-self: center; }
   .project-caption p { grid-column: 1 / -1; margin: 0; font-size: .95rem; }
   .project-controls { grid-area: 1 / 2; }
   .project-controls .bar-control { min-width: 44px; height: 44px; }
@@ -106,8 +108,8 @@
   background: #76bb8c;
 }
 [data-theme="light"] .case-status::before { background: #286840; }
-.case-status[data-status="improving"]::before { background: #dca65e; animation: case-pulse 2s ease-in-out infinite; }
-[data-theme="light"] .case-status[data-status="improving"]::before { background: #96580f; }
+.case-status[data-status="building"]::before { background: #dca65e; animation: case-pulse 2s ease-in-out infinite; }
+[data-theme="light"] .case-status[data-status="building"]::before { background: #96580f; }
 @keyframes case-pulse { 50% { opacity: .5; } }
 
 .case-page {
@@ -201,5 +203,5 @@
   .case-architecture div { grid-template-columns: 1fr; gap: .15rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .case-page, .case-status[data-status="improving"]::before { animation: none; }
+  .case-page, .case-status[data-status="building"]::before { animation: none; }
 }

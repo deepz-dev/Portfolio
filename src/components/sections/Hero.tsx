@@ -8,6 +8,7 @@ import { heroContent as hero } from '@/data/hero';
 import { socials } from '@/data/socials';
 import { useSound } from '@/hooks/useSound';
 import { cn } from '@/lib/utils';
+import { useHeroEntrance } from '@/lib/heroMotion';
 import '@/styles/hero.css';
 
 export interface HeroProps { className?: string; replayKey?: number }
@@ -20,13 +21,14 @@ const actions = [
 
 export function Hero({ className, replayKey = 0 }: HeroProps) {
   const stage = useRef<HTMLElement>(null);
+  useHeroEntrance(stage, replayKey);
   const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: stage, offset: ['start start', 'end start'] });
   const photoY = useTransform(scrollYProgress, [0, 1], [0, -24]);
   const { playTap } = useSound();
 
   return (
-    <section id="top" ref={stage} className={cn('hero-stage', className)} aria-labelledby="hero-title">
+    <section id="top" ref={stage} tabIndex={-1} className={cn('hero-stage', className)} aria-labelledby="hero-title">
       <Container className="hero-interior">
         <motion.div className="hero-portrait" style={{ y: reducedMotion ? 0 : photoY }}>
           <BeforeAfterCard
@@ -46,9 +48,14 @@ export function Hero({ className, replayKey = 0 }: HeroProps) {
           <DecryptedText text={hero.name} />
         </h1>
         <p className="hero-role micro">{hero.role} - {hero.location}</p>
-        <h2 className="hero-headline">{hero.headline}</h2>
+        <h2 className="hero-headline">
+          <span className="hero-word"><span>{hero.headline}</span></span>{' '}
+          <strong className="hero-word"><span>{hero.headlineFocus}</span></strong>
+        </h2>
         <p className="hero-tagline">{hero.tagline}</p>
-        <p className="hero-stack micro">{hero.stack}</p>
+        <p className="hero-stack micro">{hero.stack.split(' / ').map((item, index) => (
+          <span key={item}>{index > 0 && ' / '}{item}</span>
+        ))}</p>
         <div className="hero-links">
           {actions.map(link => (
             <a key={link.href} href={link.href} onClick={() => playTap(link.sound)}>

@@ -31,6 +31,7 @@
 .work-heading > span, .experience-role, .experience-dates { color: var(--text-muted); }
 
 .work-grid, .experience-list { display: grid; gap: clamp(.75rem, 1.45cqw, 1.25rem); align-items: start; }
+.work-grid { --collapse-motion: 450ms cubic-bezier(.22, 1, .36, 1); }
 .work-grid > * { min-width: 0; }
 .experience-list { container: experience / inline-size; }
 
@@ -40,7 +41,10 @@
     align-items: stretch;
   }
   .experience-list { align-items: stretch; }
-  .work-grid > *, .experience-list > * { display: grid; }
+  .work-grid > div, .experience-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .work-card {
@@ -93,8 +97,8 @@
 .experience-company { font-size: clamp(1.18rem, 2cqw, 1.55rem); line-height: 1.1; }
 .experience-role { font-size: .82rem; line-height: 1.4; }
 .experience-dates { text-align: right; text-transform: none; }
-.experience-chevron { color: var(--text-muted); transition: transform .28s ease; }
-.experience-toggle[aria-expanded="true"] .experience-chevron { transform: rotate(180deg); }
+.experience-chevron { color: var(--text-muted); transition: transform var(--collapse-motion); }
+[aria-expanded="true"] .experience-chevron { transform: rotate(180deg); }
 
 @container experience (max-width: 480px) {
   .experience-toggle { grid-template-columns: 48px minmax(0, 1fr) 16px; }
@@ -103,7 +107,8 @@
   .experience-dates { grid-column: 2; text-align: start; }
 }
 
-.experience-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
+.experience-collapse { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; transition: grid-template-rows var(--collapse-motion); }
+.experience-collapse[aria-hidden="true"] { visibility: hidden; transition: grid-template-rows var(--collapse-motion), visibility var(--collapse-motion); }
 .experience-collapse[data-open="true"] { grid-template-rows: 1fr; }
 .experience-collapse-inner { min-height: 0; overflow: hidden; }
 .experience-details {
@@ -130,12 +135,12 @@
 
 .github-card {
   --gh-0: #161b22; --gh-1: #0e4429; --gh-2: #006d32; --gh-3: #26a641; --gh-4: #39d353;
-  display: flex;
-  flex-direction: column;
 }
 [data-theme="light"] .github-card {
   --gh-0: var(--border); --gh-1: #9be9a8; --gh-2: #40c463; --gh-3: #30a14e; --gh-4: #216e39;
 }
+.github-controls { display: flex; align-items: center; gap: .25rem; }
+.github-toggle { display: grid; place-items: center; width: 32px; height: 44px; }
 .github-header, .github-footer {
   display: flex;
   align-items: center;
@@ -232,5 +237,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .experience-collapse, .experience-chevron { transition: none; }
+  .work-grid { --collapse-motion: 0ms; }
 }

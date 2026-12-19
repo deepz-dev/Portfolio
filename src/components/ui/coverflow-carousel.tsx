@@ -2,7 +2,7 @@ import { useState, useRef, type KeyboardEvent } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { ProjectCover } from '@/components/ui/ProjectCover';
+import { ProjectCover, ProjectStatus } from '@/components/ui/ProjectCover';
 import type { Project } from '@/data/projects';
 import { useSound } from '@/hooks/useSound';
 import { rememberProjectList } from '@/lib/projectScroll';
@@ -68,7 +68,10 @@ export function CoverflowCarousel({ items }: { items: readonly Project[] }) {
       </motion.div>
       <div className="project-carousel-footer">
         <div className="project-caption" aria-live="polite" aria-atomic="true">
-          <h3 className="work-display">{current.name}</h3>
+          <div className="project-caption-title">
+            <h3 className="work-display">{current.name}</h3>
+            <ProjectStatus project={current} />
+          </div>
           <p>{current.oneLiner}</p>
         </div>
         {items.length > 1 && (

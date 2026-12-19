@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { CalendarDays, ChevronDown, ExternalLink } from 'lucide-react';
 import { useSound } from '@/hooks/useSound';
 import { githubProfile, githubUsername } from '@/data/socials';
@@ -130,7 +130,8 @@ function ContributionHeatmap({ contributions, year }: { contributions: Contribut
   );
 }
 
-export function GithubContributions() {
+export function GithubContributions({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const detailsId = useId();
   const [result, setResult] = useState(initialResult);
   const [year, setYear] = useState('past');
   const [attempt, setAttempt] = useState(0);
@@ -180,45 +181,55 @@ export function GithubContributions() {
           </h3>
           <HeatSwatches />
         </div>
-        <label className="github-period micro">
-          <CalendarDays size={14} aria-hidden="true" />
-          <select value={year} aria-label="Contribution period"
-            onPointerDown={() => playTap('periods')} onChange={event => {
-            setYear(event.target.value);
-            playTap('selectPeriod');
-          }}>
-            <option value="past">Past year</option>
-            {years.map(option => <option key={option} value={option}>{option}</option>)}
-          </select>
-          <ChevronDown size={14} aria-hidden="true" />
-        </label>
-      </header>
-      <div className="github-body" aria-busy={result.status === 'loading'}>
-        {result.status === 'loading' && (
-          <div className="github-skeleton" role="status">
-            <span className="sr-only">Loading contributions</span>
-          </div>
-        )}
-        {result.status === 'error' && (
-          <div className="github-error">
-            <p role="status">Couldn't load contributions</p>
-            <button className="micro" type="button" onClick={() => {
-              setResult({ status: 'loading' });
-              setAttempt(value => value + 1);
-              playTap('retry');
-            }}>Retry</button>
-          </div>
-        )}
-        {result.status === 'ready' && <ContributionHeatmap key={year} contributions={result.data.contributions} year={year} />}
-      </div>
-      <footer className="github-footer micro">
-        <a href={githubProfile} onClick={() => playTap('contributionsProfile')}>
-          @{githubUsername} <ExternalLink size={13} aria-hidden="true" />
-        </a>
-        <div className="github-legend" aria-label="Contribution intensity from less to more">
-          <span>Less</span><HeatSwatches /><span>More</span>
+        <div className="github-controls">
+          <label className="github-period micro">
+            <CalendarDays size={14} aria-hidden="true" />
+            <select value={year} aria-label="Contribution period"
+              onPointerDown={() => playTap('periods')} onChange={event => {
+              setYear(event.target.value);
+              playTap('selectPeriod');
+            }}>
+              <option value="past">Past year</option>
+              {years.map(option => <option key={option} value={option}>{option}</option>)}
+            </select>
+            <ChevronDown size={14} aria-hidden="true" />
+          </label>
+          <button type="button" aria-label="Toggle experience and contributions" aria-controls={detailsId}
+            className="github-toggle" aria-expanded={open} onClick={onToggle}>
+            <ChevronDown size={16} className="experience-chevron" aria-hidden="true" />
+          </button>
         </div>
-      </footer>
+      </header>
+      <div className="experience-collapse" data-open={open} id={detailsId} aria-hidden={!open}>
+        <div className="experience-collapse-inner">
+          <div className="github-body" aria-busy={result.status === 'loading'}>
+            {result.status === 'loading' && (
+              <div className="github-skeleton" role="status">
+                <span className="sr-only">Loading contributions</span>
+              </div>
+            )}
+            {result.status === 'error' && (
+              <div className="github-error">
+                <p role="status">Couldn't load contributions</p>
+                <button className="micro" type="button" onClick={() => {
+                  setResult({ status: 'loading' });
+                  setAttempt(value => value + 1);
+                  playTap('retry');
+                }}>Retry</button>
+              </div>
+            )}
+            {result.status === 'ready' && <ContributionHeatmap key={year} contributions={result.data.contributions} year={year} />}
+          </div>
+          <footer className="github-footer micro">
+            <a href={githubProfile} onClick={() => playTap('contributionsProfile')}>
+              @{githubUsername} <ExternalLink size={13} aria-hidden="true" />
+            </a>
+            <div className="github-legend" aria-label="Contribution intensity from less to more">
+              <span>Less</span><HeatSwatches /><span>More</span>
+            </div>
+          </footer>
+        </div>
+      </div>
     </article>
   );
 }

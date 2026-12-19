@@ -2,7 +2,7 @@ export interface Project {
   slug: string;
   name: string;
   year: number;
-  status: 'live' | 'improving';
+  status: 'active' | 'shipped' | 'building';
   oneLiner: string;
   origin?: string;
   credits?: { name: string; url: string }[];
@@ -25,7 +25,7 @@ export const projects: readonly Project[] = [
     slug: 'relay',
     name: 'RELAY',
     year: 2026,
-    status: 'live',
+    status: 'active',
     oneLiner: 'Support ticketing platform where teams raise, assign and resolve issues.',
     origin: 'Started as a casual conversation on a call. Six weeks later, a working product.',
     credits,
@@ -58,7 +58,7 @@ export const projects: readonly Project[] = [
     slug: 'sk-tailoring',
     name: 'SK Tailoring',
     year: 2026,
-    status: 'live',
+    status: 'shipped',
     oneLiner: 'A website for a bespoke blouse atelier: luxury, not loud.',
     origin: 'Not a practice project. An actual client with actual expectations.',
     credits,
@@ -89,7 +89,7 @@ export const projects: readonly Project[] = [
     slug: 'devquest',
     name: 'DevQuest',
     year: 2026,
-    status: 'improving',
+    status: 'building',
     oneLiner: 'Turn public GitHub activity into a shareable RPG character card.',
     links: { github: 'https://github.com/deepz-dev/DevQuest', live: 'https://deepz-dev.github.io/DevQuest/' },
     tags: ['JavaScript', 'GitHub REST API', 'SVG', 'html2canvas'],
