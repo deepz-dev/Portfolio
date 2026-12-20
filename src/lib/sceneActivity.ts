@@ -1,5 +1,5 @@
 // Leave the last frame visible while the browser scrolls or a modal covers the page.
-export function watchScene(element: Element, update: (active: boolean) => void) {
+export function watchScene(element: Element, update: (active: boolean) => void, prepare?: () => void) {
   let visible = false;
   let active = false;
   let scrolling = false;
@@ -18,6 +18,10 @@ export function watchScene(element: Element, update: (active: boolean) => void) 
   }
   const viewport = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (visible && prepare) {
+      prepare();
+      prepare = undefined;
+    }
     sync();
   });
   viewport.observe(element);

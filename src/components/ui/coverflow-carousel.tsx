@@ -29,7 +29,7 @@ export function CoverflowCarousel({ items }: { items: readonly Project[] }) {
   }
 
   return (
-    <div className="project-carousel" role="region" aria-roledescription="carousel"
+    <div className="project-carousel" data-enter="body" role="region" aria-roledescription="carousel"
       aria-label="Portfolio projects" onKeyDown={onKeyDown}>
       <motion.div
         className="project-covers"

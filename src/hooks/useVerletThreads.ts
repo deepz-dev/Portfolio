@@ -223,7 +223,11 @@ export function useVerletThreads(board: RefObject<HTMLDivElement>, settings: Set
       const r=field!.getBoundingClientRect();wind={x:e.clientX-r.left,y:e.clientY-r.top};activate();
     }
     wake.current=()=>{activate();later();};
-    const unwatch=watchScene(field, active=>{visible=active;sync();});
+    // Paint the pins and strings once on entry, even during a long scroll.
+    const unwatch=watchScene(field, active=>{visible=active;sync();}, () => {
+      tick(performance.now());
+      remaining = performance.now() + 1900;
+    });
     const resize=new ResizeObserver(()=>{
       const nextWidth=field.clientWidth, nextHeight=field.clientHeight;
       if (nextWidth===width && nextHeight===height) return;

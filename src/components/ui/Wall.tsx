@@ -4,7 +4,6 @@ import { categories, categoryLabels, clusters, skills, type Skill } from '@/data
 import { highlightedChain } from '@/data/edges';
 import { useVerletThreads } from '@/hooks/useVerletThreads';
 import { paperShapes } from '@/lib/paperShape';
-import { watchScene } from '@/lib/sceneActivity';
 import { useSound } from '@/hooks/useSound';
 import { SkillChecklist, type BoardFilter } from './SkillChecklist';
 import { PaperCard } from './PaperCard';
@@ -49,25 +48,16 @@ export function Wall() {
     return () => media.removeEventListener('change', update);
   }, []);
 
-  useEffect(() => {
-    const node = frame.current;
-    if (reduced || compact) { skipIntro(); return; }
-    if (!node || intro !== 'waiting') return;
-    let start: number;
-    const unwatch = watchScene(node, active => {
-      window.clearTimeout(start);
-      if (!active) return;
-      start = window.setTimeout(() => {
-        setIntro('reveal');
-        playTap('boardPin');
-        for (let i = 1; i < categories.length; i++) {
-          timers.current.push(window.setTimeout(() => playTap('boardPin'), i * 180));
-        }
-        timers.current.push(window.setTimeout(skipIntro, 1300));
-      }, 210);
-    });
-    return () => { window.clearTimeout(start); unwatch(); };
-  }, [intro, reduced, compact, playTap, skipIntro]);
+  function revealCards() {
+    if (intro !== 'waiting' || reduced || compact) return;
+    setIntro('reveal');
+    for (let i = 0; i < categories.length; i++) {
+      timers.current.push(window.setTimeout(() => {
+        if (frame.current?.dataset.awake === 'true') playTap('boardPin');
+      }, i * 105));
+    }
+    timers.current.push(window.setTimeout(skipIntro, 900));
+  }
 
   useEffect(() => () => timers.current.forEach(timer => window.clearTimeout(timer)), []);
   useEffect(() => () => dragListeners.current?.abort(), [compact]);
@@ -159,7 +149,7 @@ export function Wall() {
     return (
       <div key={skill.id} data-skill-node={skill.id} className="skill-node"
         data-filtered={!visible.has(skill.id)} data-focus={highlighted === skill.id ? 'active' : chain.has(skill.id) ? 'related' : highlighted ? 'dim' : 'idle'}
-        style={{ '--depth': paperShapes[skill.id].depth, '--pin-delay': `${categories.indexOf(skill.category) * 180 + skills.indexOf(skill) % 5 * 40}ms`,
+        style={{ '--depth': paperShapes[skill.id].depth, '--pin-delay': `${categories.indexOf(skill.category) * 105 + skills.indexOf(skill) % 5 * 20}ms`,
           '--pin-x': `${skill.x * 100}cqw`, '--pin-y': `${skill.y * 100}cqh`,
           '--filter-delay': `${Math.round(Math.abs(skill.x - .5) * 210)}ms` } as CSSProperties}>
         <PaperCard skill={skill} disabled={!visible.has(skill.id)} aria-pressed={selected?.id === skill.id}
@@ -186,7 +176,7 @@ export function Wall() {
     <div className="case-board" data-intro={reduced ? 'done' : intro} data-compact={compact} data-filter={filter}
       onClickCapture={() => { if (intro !== 'done') skipIntro(); }}>
       <div className="case-main">
-        <header className="work-heading">
+        <header className="work-heading" data-enter="heading">
           <h2 className="work-display" id="skills-title">Skills</h2>
           <span className="micro">Stack</span>
           <div className="case-toolbar">
@@ -203,12 +193,16 @@ export function Wall() {
             <SoundToggle />
           </div>
         </header>
-        <div className="case-field" data-dark={darkBoard} ref={frame} onPointerMove={event => {
-          if (!coordinates.current) return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          const pad = (value: number) => String(Math.max(0, Math.round(value))).padStart(4, '0');
-          coordinates.current.textContent = `X ${pad(event.clientX - rect.left)} Y ${pad(event.clientY - rect.top)}`;
-        }}>
+        <div className="case-field" data-enter="body" data-dark={darkBoard} ref={frame}
+          onAnimationStart={event => {
+            if (event.target === event.currentTarget && event.animationName === 'section-enter') revealCards();
+          }}
+          onPointerMove={event => {
+            if (!coordinates.current) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const pad = (value: number) => String(Math.max(0, Math.round(value))).padStart(4, '0');
+            coordinates.current.textContent = `X ${pad(event.clientX - rect.left)} Y ${pad(event.clientY - rect.top)}`;
+          }}>
           <div className="wall-pool" aria-hidden="true" />
           {!compact && <>
             <ThreadLayer visible={visible} chain={chain} />
@@ -226,7 +220,6 @@ export function Wall() {
               {skills.filter(skill => skill.category === category).map(renderCard)}
             </div>;
           })}
-          {intro === 'waiting' && !compact && !reduced && <button type="button" className="case-loading" onClick={skipIntro}>Setting up the board…</button>}
           {selected && <CaseFile key={selected.id} skill={selected} mobile={compact} reduced={reduced}
             style={noteStyle} onClose={close} onJump={open} />}
         </div>

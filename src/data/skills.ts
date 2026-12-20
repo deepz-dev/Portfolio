@@ -1,5 +1,5 @@
 import { siJavascript, siTypescript, siOpenjdk, siPython, siCplusplus, siReact, siHtml5, siCss, siBootstrap, siFramer, siFigma, siNodedotjs, siExpress, siOpenapiinitiative, siJsonwebtokens, siMongodb, siPostgresql, siSupabase, siGit, siGithub, siPostman, siTailwindcss, siN8n, siClaude, siNpm, siRender, siVercel } from 'simple-icons';
-import type { SimpleIcon } from 'simple-icons';
+import { antigravityIcon, openaiIcon } from './toolIcons.ts';
 
 export const categories = ['Languages', 'Frontend', 'Backend', 'Databases', 'Tools'] as const;
 export const categoryLabels = {
@@ -19,7 +19,7 @@ export interface Skill {
   y: number;
   tier: 'core' | 'support';
   paper: 'plain' | 'ruled-torn' | 'index' | 'graph' | 'kraft' | 'receipt' | 'sticky';
-  icon: SimpleIcon | 'CX' | 'AG';
+  icon: { path: string; fillRule?: 'evenodd' | 'nonzero' };
 }
 
 // Label centers and organized card spacing, expressed as fractions of the board.
@@ -87,8 +87,8 @@ export const skills: Skill[] = [
     oneLiner: 'A cloud platform for hosting web services and databases.' },
   { id: 'claude', name: 'Claude Code', category: 'Tools', x: 0.776, y: 0.636, tier: 'support', paper: 'index', icon: siClaude, brand: '#D97757',
     oneLiner: 'An agentic coding tool that works in the terminal and the editor.' },
-  { id: 'codex', name: 'Codex', category: 'Tools', x: 0.768, y: 0.807, tier: 'support', paper: 'plain', icon: 'CX', brand: '#E6E6E6',
+  { id: 'codex', name: 'Codex', category: 'Tools', x: 0.768, y: 0.807, tier: 'support', paper: 'plain', icon: openaiIcon, brand: '#171717',
     oneLiner: 'OpenAI\'s coding agent for building and reviewing software.' },
-  { id: 'antigravity', name: 'Antigravity', category: 'Tools', x: 0.67, y: 0.825, tier: 'support', paper: 'graph', icon: 'AG', brand: '#4285F4',
+  { id: 'antigravity', name: 'Antigravity', category: 'Tools', x: 0.67, y: 0.825, tier: 'support', paper: 'graph', icon: antigravityIcon, brand: '#4285F4',
     oneLiner: 'An agent-first development environment for building software.' },
 ];

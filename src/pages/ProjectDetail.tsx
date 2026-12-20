@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, FlaskConical, GitFork } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
@@ -10,18 +10,12 @@ import { useSound } from '@/hooks/useSound';
 import { projectListKey } from '@/lib/projectScroll';
 import '@/styles/projects.css';
 
-function CaseSection({ title, stagger = 0, children }: { title: string; stagger?: number; children: ReactNode }) {
-  const reduceMotion = useReducedMotion();
-
+function CaseSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <motion.section className="case-section"
-      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: reduceMotion ? 0 : .32, delay: reduceMotion ? 0 : stagger * .045 }}>
+    <section className="case-section" data-enter="body">
       <h2 className="micro">{title}</h2>
       {children}
-    </motion.section>
+    </section>
   );
 }
 
@@ -84,21 +78,21 @@ function CaseStudy({ project }: { project: Project }) {
         </p> : null}
       </header>
       <CaseSection title="Problem"><p>{project.problem}</p></CaseSection>
-      <CaseSection title="Approach" stagger={1}>
+      <CaseSection title="Approach">
         <CasePoints items={project.approach.map(({ lead, text }) => <><strong>{lead}.</strong> {text}</>)} />
       </CaseSection>
-      <CaseSection title="Architecture" stagger={2}>
+      <CaseSection title="Architecture">
         <dl className="case-architecture">
           {project.architecture.map(({ label, value }) => (
             <div key={label}><dt className="micro">{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
       </CaseSection>
-      <CaseSection title="Highlights" stagger={3}><CasePoints items={project.highlights} /></CaseSection>
+      <CaseSection title="Highlights"><CasePoints items={project.highlights} /></CaseSection>
       {project.improving ? (
-        <CaseSection title="Currently improving" stagger={4}><CasePoints items={project.improving} /></CaseSection>
+        <CaseSection title="Currently improving"><CasePoints items={project.improving} /></CaseSection>
       ) : project.learned && (
-        <CaseSection title="What I learned" stagger={4}><p>{project.learned}</p></CaseSection>
+        <CaseSection title="What I learned"><p>{project.learned}</p></CaseSection>
       )}
     </>
   );

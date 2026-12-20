@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { BeforeAfterCard } from '@/components/ui/before-after-card';
 import { Container } from '@/components/ui/Container';
 import { DecryptedText } from '@/components/ui/DecryptedText';
@@ -58,9 +59,9 @@ export function Hero({ className, replayKey = 0 }: HeroProps) {
         ))}</p>
         <div className="hero-links">
           {actions.map(link => (
-            <a key={link.href} href={link.href} onClick={() => playTap(link.sound)}>
+            <Link key={link.href} to={link.href} reloadDocument={link.sound === 'resume'} onClick={() => playTap(link.sound)}>
               <span className="roll"><span>{link.label}</span><span aria-hidden="true">{link.label}</span></span>
-            </a>
+            </Link>
           ))}
         </div>
         <div className="hero-socials">

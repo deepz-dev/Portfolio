@@ -182,7 +182,7 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
   }
 
   return (
-    <dialog ref={dialog} className="wheel-dialog" aria-label="Portfolio navigation"
+    <dialog ref={dialog} data-lenis-prevent="" className="wheel-dialog" aria-label="Portfolio navigation"
       onCancel={dismiss} onKeyDown={keyDown}
       onWheel={event => {
         if (event.ctrlKey || drag.current || committing.current) return;
@@ -201,12 +201,6 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
         } else if (event.target === event.currentTarget) dismiss();
       }}>
       <div className="wheel-brand micro">{hero.wordmark}</div>
-      <div className="wheel-controls">
-        <button className="dock-sound" aria-label="Sound effects" aria-pressed={soundEnabled}
-          onClick={toggleSound}>Sound <small>{soundEnabled ? 'On' : 'Off'}</small></button>
-        <button className="wheel-close" onClick={dismiss} aria-label="Close menu">Close</button>
-        <ThemeSwitch textOnly className="dock-theme" />
-      </div>
       <nav ref={scale} aria-label="Sections" className="wheel-scale">
         {sections.map(({ id, label }, index) => {
           const current = index === selected;
@@ -229,11 +223,22 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
       </nav>
       <div className="wheel-guide">
         <button aria-label="Previous section" onClick={() => turn(-1)}><ArrowUp size={18} /></button>
+        <div className="wheel-controls">
+          <button className="dock-sound" aria-label="Sound effects" aria-pressed={soundEnabled}
+            onClick={toggleSound}>Sound <small>{soundEnabled ? 'On' : 'Off'}</small></button>
+          <button className="wheel-close" onClick={dismiss} aria-label="Close menu">Close</button>
+          <ThemeSwitch textOnly className="dock-theme" />
+        </div>
         <button aria-label="Next section" onClick={() => turn(1)}><ArrowDown size={18} /></button>
       </div>
       <span id="wheel-help" className="micro">Drag &amp; release to open</span>
       <div className="wheel-meta micro">
-        {pathname === '/' && <button onClick={() => { playTap('replay'); dismiss(); replay(); }}>Replay intro</button>}
+        {pathname === '/' && <button onClick={() => {
+          playTap('replay');
+          dismiss();
+          navigate({ hash: '' }, { replace: true });
+          replay();
+        }}>Replay intro</button>}
         <span><LiveClock timezone={hero.timezone} /> {hero.timezoneLabel}</span>
         <CursorReadout />
       </div>

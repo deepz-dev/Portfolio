@@ -12,7 +12,7 @@ export function Projects({ className }: ProjectsProps) {
   return (
     <section id="projects" className={cn('projects-section', className)} aria-labelledby="projects-heading" tabIndex={-1}>
       <Container className="projects-interior">
-        <header className="work-heading">
+        <header className="work-heading" data-enter="heading">
           <h2 className="work-display" id="projects-heading">Projects</h2>
         </header>
         <CoverflowCarousel items={projects} />

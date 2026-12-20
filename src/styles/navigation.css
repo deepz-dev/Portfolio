@@ -37,7 +37,7 @@
 
 html:has(.wheel-dialog[open]) { overflow: hidden; }
 .wheel-dialog {
-  --panel: clamp(29rem, 38vw, 54rem);
+  --panel: clamp(32rem, 40vw, 54rem);
   --step: -15deg;
   --spoke: clamp(260px, 18vw, 350px);
   --radius: calc(var(--spoke) + 46dvh);
@@ -62,10 +62,10 @@ html:has(.wheel-dialog[open]) { overflow: hidden; }
 [data-theme="light"] .wheel-dialog { --indicator: #1356a5; }
 .wheel-dialog::backdrop { background: transparent; }
 .wheel-dialog :is(a,button) { touch-action: none; }
-.wheel-brand, .wheel-controls, .wheel-guide, .wheel-meta, #wheel-help { position: absolute; z-index: 1; }
-.wheel-brand, .wheel-controls { top: max(1.25rem, env(safe-area-inset-top)); }
+.wheel-brand, .wheel-guide, .wheel-meta, #wheel-help { position: absolute; z-index: 1; }
+.wheel-brand { top: max(1.25rem, env(safe-area-inset-top)); }
 .wheel-brand, .wheel-meta { left: max(var(--edge-gap), env(safe-area-inset-left)); }
-.wheel-controls, #wheel-help { right: max(var(--edge-gap), env(safe-area-inset-right)); }
+#wheel-help { right: max(var(--edge-gap), env(safe-area-inset-right)); }
 .wheel-dialog .wheel-brand { line-height: 48px; font-weight: 600; }
 .wheel-meta button:hover { text-decoration: underline; text-underline-offset: .3em; }
 .wheel-guide {
@@ -73,9 +73,10 @@ html:has(.wheel-dialog[open]) { overflow: hidden; }
   top: 50%;
   translate: 0 -50%;
   display: grid;
-  gap: .5rem;
+  justify-items: center;
+  gap: .75rem;
 }
-.wheel-guide button {
+.wheel-guide > button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -152,13 +153,13 @@ html:has(.wheel-dialog[open]) { overflow: hidden; }
   .nav-dock { right: max(.45rem, env(safe-area-inset-right)); }
   .nav-dock button, .wheel-controls button { font-size: .59rem; }
   .wheel-dialog {
-    --panel: min(94vw, 25rem);
-    --spoke: min(63vw, 16rem);
+    --panel: min(96vw, 28rem);
+    --spoke: min(calc(var(--panel) - 178px), 16rem);
     --step: -12deg;
     --radius: calc(var(--spoke) + min(54dvh, 114vw));
   }
-  .wheel-spoke { gap: .65rem; }
-  .wheel-label { font-size: clamp(1.15rem, 5.5vw, 1.4rem); }
+  .wheel-spoke { gap: .4rem; }
+  .wheel-label { font-size: clamp(1rem, 5.1vw, 1.4rem); }
   .wheel-number { font-size: .72rem; }
   .wheel-scale { mask-image: linear-gradient(transparent 9%, black 21%, black 79%, transparent 90%); }
   .wheel-spoke::before { width: 1.1rem; }
@@ -175,7 +176,7 @@ html:has(.wheel-dialog[open]) { overflow: hidden; }
 }
 @media (max-height: 530px) {
   .wheel-dialog { --step: -14deg; --radius: calc(var(--spoke) + 53dvh); }
-  .wheel-brand, .wheel-controls { top: max(.25rem, env(safe-area-inset-top)); }
+  .wheel-brand { top: max(.25rem, env(safe-area-inset-top)); }
   .wheel-meta, #wheel-help { bottom: max(.25rem, env(safe-area-inset-bottom)); }
   .wheel-meta span { display: none; }
 }

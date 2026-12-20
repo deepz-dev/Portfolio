@@ -20,7 +20,7 @@ export function CaseFile({ skill, mobile, reduced, style, onClose, onJump }:
   }, [finished, length]);
 
   const note = (
-    <motion.div role="dialog" aria-labelledby={title} aria-modal={mobile || undefined} className="case-note case-paper"
+    <motion.div role="dialog" data-lenis-prevent="" aria-labelledby={title} aria-modal={mobile || undefined} className="case-note case-paper"
       onKeyDown={event => {
         if (!mobile || event.key !== 'Tab') return;
         const controls = event.currentTarget.querySelectorAll('button');
@@ -64,7 +64,7 @@ export function CaseFile({ skill, mobile, reduced, style, onClose, onJump }:
       <div className="case-file-bottom" aria-hidden="true"><i /><i />{finished && <span><svg viewBox="0 0 65 23" width="65" height="23"><g filter="url(#ink-bleed)"><rect x="2" y="2" width="61" height="19" fill="none" stroke="currentColor"/><text x="32" y="17" textAnchor="middle" fill="currentColor">FILED</text></g></svg></span>}</div>
     </motion.div>
   );
-  return mobile ? createPortal(<div className="case-sheet" onClick={event => {
+  return mobile ? createPortal(<div className="case-sheet" data-lenis-prevent="" onClick={event => {
     if (event.target === event.currentTarget) onClose();
   }}>{note}</div>, document.body) : note;
 }

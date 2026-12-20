@@ -12,6 +12,7 @@
   --text: var(--text-primary); --accent: var(--text-primary); --accent-secondary: var(--text-muted);
   --accent-ink: var(--text-primary); --accent-soft: var(--surface); --accent-foreground: var(--bg);
   --grain-opacity: .05; --edge: rgba(0,0,0,.25);
+  --section-inset: clamp(1.5rem, 4.5svh, 3rem);
   --shadow-sm: 0 3px 5px -3px rgba(0,0,0,.48);
   --shadow-md: 0 7px 10px -7px rgba(0,0,0,.52);
   --shadow-lg: 0 14px 20px -13px rgba(0,0,0,.55);
@@ -27,8 +28,24 @@
   --shadow-md: 0 7px 10px -7px rgba(0,0,0,.24);
   --shadow-lg: 0 14px 20px -13px rgba(0,0,0,.28); color-scheme: light;
 }
-html { background: var(--bg); color: var(--text); font-family: Inter, sans-serif; scroll-behavior: smooth; }
+html { background: var(--bg); color: var(--text); font-family: Inter, sans-serif; }
 body { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter].entered {
+    animation: section-enter .5s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  [data-enter="body"].entered { animation-delay: 65ms; }
+  [data-enter="detail"].entered { animation-delay: 120ms; }
+  [data-enter="heading"].entered::after {
+    transform-origin: left;
+    animation: section-rule .65s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  @keyframes section-enter {
+    from { opacity: 0; transform: translateY(min(1rem, 2svh)); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes section-rule { from { transform: scaleX(0); } }
+}
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 @keyframes theme-reveal {
   from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); }
@@ -90,7 +107,6 @@ button:active, a:active { opacity: .78; }
 }
 @media (width < 768px) {
   .bar-control { padding-inline: 3px; }
-  html { scroll-padding-block-end: calc(4.5rem + env(safe-area-inset-bottom)); }
   :is(.work-section, .skills-section, .projects-section, .repeat-section, .portfolio-footer) > div:first-child {
     padding-inline: max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-left))
       max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-right));
@@ -100,6 +116,5 @@ button:active, a:active { opacity: .78; }
   .portfolio-footer > div.footer-interior { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .roll span { transition: none; }
 }

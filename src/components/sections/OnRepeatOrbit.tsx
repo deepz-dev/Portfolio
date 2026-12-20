@@ -413,22 +413,22 @@ export function OnRepeatOrbit() {
   return (
     <section id="on-repeat" className="repeat-section" aria-labelledby={heading} tabIndex={-1}>
       <Container className="repeat-interior">
-        <div className="work-card repeat-card">
-          <header className="repeat-heading">
-            <Music2 size={19} aria-hidden="true" />
-            <h2 id={heading} className="work-display">My version of touching grass</h2>
-            <span className="repeat-instruction micro"><MoveHorizontal size={16} aria-hidden="true" /> Drag to browse</span>
-            <button type="button" className="bar-control repeat-pause"
-              aria-label={paused ? 'Resume animation' : 'Pause animation'}
-              onClick={() => {
-                pausedRef.current = !paused;
-                setPaused(!paused);
-                if (paused) resumeOrbit.current?.();
-                playTap(paused ? 'expand' : 'collapse');
-              }}>
-              {paused ? <Play size={16} /> : <Pause size={16} />}
-            </button>
-          </header>
+        <header className="work-heading repeat-heading" data-enter="heading">
+          <Music2 size={19} aria-hidden="true" />
+          <h2 id={heading} className="work-display">My version of touching grass</h2>
+          <span className="repeat-instruction micro"><MoveHorizontal size={16} aria-hidden="true" /> Drag to browse</span>
+          <button type="button" className="bar-control repeat-pause"
+            aria-label={paused ? 'Resume animation' : 'Pause animation'}
+            onClick={() => {
+              pausedRef.current = !paused;
+              setPaused(!paused);
+              if (paused) resumeOrbit.current?.();
+              playTap(paused ? 'expand' : 'collapse');
+            }}>
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
+        </header>
+        <div className="work-card repeat-card" data-enter="body">
           <div ref={stageRef} className="repeat-stage" role="group" aria-label="Drag or use left and right arrows to browse tracks. Press Enter to open the selection on Spotify." tabIndex={0}>
             <RepeatLandscape paused={paused} />
             <div className="repeat-world">

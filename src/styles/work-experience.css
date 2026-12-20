@@ -9,21 +9,28 @@
 .work-section .work-interior {
   --inset: clamp(14px, 3.2cqw, 96px);
   max-width: none;
-  padding: max(var(--inset), env(safe-area-inset-top))
+  padding: max(var(--section-inset), env(safe-area-inset-top))
     max(var(--inset), env(safe-area-inset-right))
-    calc(clamp(96px, 9cqw, 160px) + env(safe-area-inset-bottom))
+    var(--section-inset)
     max(var(--inset), env(safe-area-inset-left));
 }
 
 .work-heading {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .5rem 1rem;
-  border-bottom: 1px dashed var(--border-strong);
   padding-bottom: clamp(.8rem, 1.4cqw, 1.25rem);
   margin-bottom: clamp(1rem, 2cqw, 1.75rem);
+}
+.work-heading::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 1px dashed var(--border-strong);
+  pointer-events: none;
 }
 
 .work-display { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-style: italic; }

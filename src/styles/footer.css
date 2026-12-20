@@ -10,7 +10,7 @@
   --inset: clamp(14px, 3.2cqw, 96px);
   max-width: none;
   padding-inline: max(var(--inset), env(safe-area-inset-left)) max(var(--inset), env(safe-area-inset-right));
-  padding-block: var(--inset) calc(clamp(96px, 9cqw, 160px) + env(safe-area-inset-bottom));
+  padding-block: var(--section-inset) calc(2 * var(--section-inset) + env(safe-area-inset-bottom));
 }
 
 .work-card.footer-panel {

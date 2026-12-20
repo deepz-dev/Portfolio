@@ -6,17 +6,15 @@
 .repeat-section:focus { outline: none; }
 .repeat-section .repeat-interior {
   max-width: none;
-  padding: clamp(1rem, 3.2cqw, 2.6rem);
+  padding: var(--section-inset) clamp(14px, 3.2cqw, 2.6rem);
 }
-.repeat-heading {
-  display: flex;
+.work-heading.repeat-heading {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   align-items: center;
   gap: .5rem .8rem;
-  padding-bottom: .8rem;
-  margin-bottom: .75rem;
-  border-bottom: 1px dashed var(--border-strong);
 }
-.repeat-heading h2 {
+.work-heading.repeat-heading h2 {
   margin: 0;
   font-size: clamp(1.65rem, 4cqw, 2.55rem);
   line-height: 1.08;
@@ -313,7 +311,7 @@
   .repeat-selection .repeat-print { display: block; width: 46px; }
   .repeat-controls { justify-content: flex-start; }
   .repeat-footer a { font-size: .66rem; gap: .4rem; padding-inline: .6rem; }
-  .repeat-heading { gap: .42rem; }
+  .work-heading.repeat-heading { gap: .42rem; }
   .repeat-heading > svg { width: 15px; }
   .repeat-credit { font-size: .7rem; }
 }

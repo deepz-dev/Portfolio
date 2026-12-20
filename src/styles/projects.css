@@ -10,7 +10,7 @@
   --inset: clamp(14px, 3.2cqw, 96px);
   max-width: none;
   padding-inline: max(var(--inset), env(safe-area-inset-left)) max(var(--inset), env(safe-area-inset-right));
-  padding-block: var(--inset);
+  padding-block: var(--section-inset);
 }
 
 .project-covers {

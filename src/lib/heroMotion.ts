@@ -24,32 +24,49 @@ export function useHeroEntrance(ref: RefObject<HTMLElement>, replayKey: number) 
     if (!hero || (!replayKey && (played || location.hash))) return;
     const intro = document.getElementById('intro');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduced.matches) {
+    if (!intro || reduced.matches || (!replayKey && !intro.classList.contains('running'))) {
       intro?.classList.remove('running');
       return;
     }
     const nav = document.querySelector<HTMLElement>('.nav-dock');
     const targets = nav ? [hero, nav] : [hero];
     const animations: Animation[] = [];
-    let cancelled = false;
     delete hero.dataset.reveal;
     targets.forEach(element => { element.style.visibility = 'hidden'; });
 
-    if (replayKey && intro) {
+    if (replayKey) {
       intro.classList.remove('running', 'leaving');
       intro.getBoundingClientRect();
       intro.classList.add('running');
     }
-    // Hand off from the last signature letter to the first hero glyph.
-    hero.getBoundingClientRect();
-    const signature = intro?.querySelector('.signature span:last-child')?.getAnimations()[0];
-    const deadline = new Promise(resolve => window.setTimeout(resolve, 1000));
-    Promise.race([Promise.allSettled([signature?.finished, document.fonts.ready]), deadline]).then(() => {
-      if (cancelled) return;
+    const root = document.getElementById('root')!;
+    const skip = intro.querySelector('button')!;
+    root.inert = true;
+    if (replayKey) skip.focus({ preventScroll: true });
+    const sweep = intro.querySelector('.needle')?.getAnimations()[0];
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    const deadline = window.setTimeout(() => finish(false), 1750);
+    skip.addEventListener('click', () => finish(true), options);
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') finish(true);
+    }, options);
+    reduced.addEventListener('change', () => finish(true), options);
+    Promise.allSettled([sweep?.finished, document.fonts.ready]).then(() => finish(false));
+
+    const finish = (skipped: boolean) => {
+      if (events.signal.aborted) return;
+      events.abort();
+      window.clearTimeout(deadline);
+      root.inert = false;
       played = true;
-      intro?.classList.add('leaving');
+      if (skipped) intro.classList.remove('running');
+      else intro.classList.add('leaving');
       targets.forEach(element => { element.style.visibility = ''; });
-      if (reduced.matches) return;
+      if (skipped || reduced.matches) {
+        hero.focus({ preventScroll: true });
+        return;
+      }
       hero.dataset.reveal = '';
       const rise = (element: Element, delay: number, text = false, offset = timeline.offset,
         scale = 1, duration = timeline.duration) => {
@@ -74,9 +91,11 @@ export function useHeroEntrance(ref: RefObject<HTMLElement>, replayKey: number) 
       sequence('.hero-links a', timeline.buttons);
       sequence('.hero-socials a', timeline.socials);
       if (nav) rise(nav, timeline.nav.delay, false, timeline.offset, 1, timeline.nav.duration);
-    });
+    };
     return () => {
-      cancelled = true;
+      root.inert = false;
+      events.abort();
+      window.clearTimeout(deadline);
       queueMicrotask(() => {
         if (!hero.isConnected) intro?.classList.remove('running');
       });
