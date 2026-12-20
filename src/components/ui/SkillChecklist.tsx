@@ -1,5 +1,4 @@
-import { useId, useRef } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useId } from 'react';
 import { categories, type Category } from '@/data/skills';
 
 export type BoardFilter = Category | 'All';
@@ -8,22 +7,16 @@ const filters = ['All', ...categories] as const;
 
 export function SkillChecklist({ value, onChange, compact }: { value: BoardFilter; onChange: (value: BoardFilter) => void; compact: boolean }) {
   const group = useId();
-  const disclosure = useRef<HTMLDetailsElement>(null);
-
-  const options = (
+  return (
+    <div className="case-checklist case-paper">
       <fieldset>
         <legend className={compact ? 'sr-only' : undefined}>Filter skills</legend>
         <div className="case-filter-options">
-          {filters.map(category => (
+          {compact && <span className="case-filter-title" aria-hidden="true">Filter skills</span>}
+          {(compact ? categories : filters).map(category => (
             <label key={category}>
               <input className="sr-only" type="radio" name={group} checked={value === category}
-                onChange={() => {
-                  onChange(category);
-                  if (disclosure.current) {
-                    disclosure.current.open = false;
-                    disclosure.current.querySelector('summary')?.focus({ preventScroll: true });
-                  }
-                }} />
+                onChange={() => onChange(category)} />
               <span className="case-filter-label">
                 <span className="case-filter-check" aria-hidden="true" />
                 {category === 'All' ? 'All skills' : category}
@@ -32,11 +25,6 @@ export function SkillChecklist({ value, onChange, compact }: { value: BoardFilte
           ))}
         </div>
       </fieldset>
+    </div>
   );
-  return compact ? (
-    <details ref={disclosure} className="case-checklist case-paper">
-      <summary>Filter skills <span>{value === 'All' ? 'All skills' : value}</span><ChevronDown size={16} aria-hidden="true" /></summary>
-      {options}
-    </details>
-  ) : <div className="case-checklist case-paper">{options}</div>;
 }

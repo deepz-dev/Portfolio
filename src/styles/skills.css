@@ -59,11 +59,6 @@
 .case-sheet { z-index: 65; position: fixed; inset: 0; background: #0008; display: grid; align-items: end; justify-items: center; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); }
 .case-sheet .case-note { position: relative; width: min(100%, 390px); max-height: 80svh; }
 
-.case-board[data-compact="true"] .case-field { display: grid; gap: 1rem; }
-.case-board[data-compact="true"] .case-cluster { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: .55rem; }
-.case-board[data-compact="true"] :is(.case-tape, .skill-node) { position: relative; transform: none; inset: auto; }
-.case-board[data-compact="true"] .case-tape { grid-column: 1 / -1; justify-self: start; opacity: 1; }
-.case-board[data-compact="true"] .skill-card { width: 100%; transform: none; height: 100%; cursor: pointer; touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   .case-board *, .case-note * { animation: none !important; transition: none !important; }
 }
@@ -284,53 +279,136 @@
 .case-note :is(.case-chips > *, .case-category-stamp) { background-color: #fff9ec66; }
 .case-note .case-chips button:hover { background-color: #e9dfcc; }
 .case-board[data-compact="true"] .case-field {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
   block-size: auto;
   container-type: normal;
-  padding: 1.1rem .8rem 1.2rem;
+  padding: 1.35rem clamp(15px, 4.5cqw, 2rem) 1.65rem;
 }
 .case-board[data-compact="true"] .case-checklist {
   position: relative;
   inset: auto;
-  inline-size: min(100%, 23rem);
-  justify-self: center;
-  margin: .3rem 0;
-  rotate: 0deg;
+  inline-size: min(100%, 34rem);
+  padding: .45rem .35rem .35rem;
+  rotate: -.7deg;
+  font-size: clamp(1rem, 4.7cqw, 1.25rem);
+}
+.case-board[data-compact="true"] .case-checklist::after {
+  width: 23%;
+  left: 38%;
+  top: -5px;
+  rotate: -3deg;
 }
 .case-board[data-compact="true"] .case-filter-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  gap: 2px;
-  border-top: 1px dashed var(--case-label);
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
 }
-.case-checklist summary {
+.case-filter-title {
+  justify-self: center;
+  padding-bottom: .2rem;
+  border-bottom: 1px dashed currentColor;
+  font: 600 .65rem/1.3 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+}
+.case-board[data-compact="true"] .case-filter-label {
+  min-height: 44px;
+  gap: .28rem;
+  padding-inline: .18rem;
+  justify-content: center;
+}
+.case-board[data-compact="true"] input:checked + .case-filter-label {
+  color: #f0f0f0;
+  background: var(--case-ink);
+}
+.case-pager {
+  width: min(100%, 26rem);
   display: flex;
   align-items: center;
-  gap: .5rem;
-  min-height: 44px;
-  padding-inline: .4rem;
+  justify-content: space-between;
+}
+.case-pager button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #eee;
+  border: 1px solid #ffffff66;
+  border-radius: 50%;
   cursor: pointer;
 }
-.case-checklist summary::-webkit-details-marker { display: none; }
-.case-checklist summary span { margin-inline-start: auto; font: .75rem 'JetBrains Mono', monospace; }
-.case-checklist[open] summary svg { transform: rotate(180deg); }
-.case-checklist summary:focus-visible { outline-color: var(--case-ink); }
+.case-pager button:active { background: #ffffff24; }
+.case-pager button:focus-visible { outline-color: #eee; }
+.case-pager .case-tape {
+  position: relative;
+  inset: auto;
+  transform: rotate(-3deg);
+  padding: .35rem 1.1rem;
+  font-size: 1.4rem;
+  color: #161616;
+}
+.case-pager .case-tape small { display: block; font-size: .69rem; margin-top: .16rem; }
+.case-board[data-compact="true"] .case-cluster {
+  --note-gap: clamp(10px, 3.6cqw, 22px);
+  --note-width: calc((100% - var(--note-gap)) / 2);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: space-evenly;
+  justify-content: center;
+  gap: 1.2rem var(--note-gap);
+  width: min(100%, 32rem);
+  min-height: clamp(19rem, 43svh, 26rem);
+  touch-action: pan-y pinch-zoom;
+  animation: notes-enter .24s ease-out;
+}
+@keyframes notes-enter {
+  from { opacity: 0; transform: translateY(5px); }
+}
+.case-board[data-compact="true"] .skill-node {
+  position: relative;
+  inset: auto;
+  width: var(--note-width);
+  max-width: 11rem;
+  container-type: inline-size;
+}
+/* Make room for the larger groups without shrinking the long labels. */
+.case-cluster:is([data-count="7"], [data-count="10"]) .skill-node {
+  --note-width: calc((100% - 2 * var(--note-gap)) / 3);
+}
+.case-cluster[data-count="7"] .skill-node:is(:nth-of-type(-n+2), :nth-last-of-type(-n+2)),
+.case-cluster[data-count="10"] .skill-node:last-child {
+  --note-width: calc((100% - var(--note-gap)) / 2);
+}
+.case-board[data-compact="true"] .skill-card {
+  transform: rotate(var(--slant));
+  width: 100%;
+  height: 100%;
+  min-height: clamp(5.25rem, 70cqw, 7.5rem);
+  padding: 1.1rem .25rem .6rem;
+  touch-action: pan-y pinch-zoom;
+  cursor: pointer;
+}
+.case-board[data-compact="true"] .skill-card:is(:active, [aria-pressed="true"]) {
+  --logo-reveal: 1;
+  scale: .96;
+}
+.case-board[data-compact="true"] .skill-logo { width: clamp(26px, 27cqw, 38px); height: auto; }
+.case-board[data-compact="true"] .ink > .skill-logo { filter: none; }
+.case-board[data-compact="true"] .skill-face { gap: .3rem; font-size: clamp(.76rem, 13.5cqw, 1rem); line-height: 1.05; }
+.case-board[data-compact="true"] [data-script="true"] .skill-face { font-size: clamp(1rem, 17cqw, 1.3rem); }
+.case-board[data-compact="true"] .board-status { font-size: clamp(.58rem, 2.7cqw, .72rem); padding-top: .65rem; }
+@container (max-width: 359px) {
+  .case-board[data-compact="true"] .case-filter-options { grid-template-columns: repeat(2, 1fr); }
+  .case-board[data-compact="true"] .case-cluster { --note-gap: 9px; }
+}
 html:has(.case-sheet) { overflow: hidden; }
 .case-sheet .case-note { overscroll-behavior: contain; }
-.case-board[data-compact="true"] .case-filter-label { min-height: 44px; }
-.case-board[data-compact="true"] .wall-pool { display: none; }
-.case-board[data-compact="true"] .skill-node {width:auto;}
-.case-board[data-compact="true"] .skill-card {height:auto;min-height:76px;}
-.case-board[data-compact="true"] .case-cluster {grid-template-columns:repeat(auto-fill,minmax(min(100%, 5.6rem),1fr));gap:.6rem;}
-.case-board[data-compact="true"] .case-tape {padding:.35rem .8rem;}
-.case-board[data-compact="true"] .board-status { justify-content: flex-end; }
-.case-board[data-compact="true"] .board-status > [aria-hidden] { display: none; }
 .case-sheet .case-file-meta button { width: 44px; height: 44px; }
 .case-sheet .case-description { font-size: .875rem; }
 .case-sheet .case-chips button { min-height: 44px; }
-.case-board[data-compact="true"] .skill-logo { width: 25px; height: 25px; }
-.case-board[data-compact="true"] .ink > .skill-logo { filter: none; }
-.case-board[data-compact="true"] .skill-face { font-size: .85rem; }
-.case-board[data-compact="true"] .case-tape small { display: inline; margin-inline-start: .5rem; }
 .skill-node[data-focus="related"] .paper-stock { --lit:.97!important; }
 .case-pin::after { content:''; position:absolute; left:-1px; top:7px; width:13px; height:4px; border-bottom:1px solid #967655; border-radius:50%; rotate:-16deg; }
 .case-field .case-tape { filter:grayscale(1) brightness(.95); }

@@ -113,8 +113,6 @@ html:has(.hero-stage) { scrollbar-width: none; }
 .hero-socials {
   grid-area: socials;
   display: flex;
-  justify-content: space-between;
-  width: min(100%, 12rem);
   gap: clamp(8px, .65cqw, 18px);
 }
 .hero-socials a {
@@ -131,6 +129,36 @@ html:has(.hero-stage) { scrollbar-width: none; }
   text-align: center;
 }
 
+/* Animate the marks independently of the staggered entrance on the links. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-socials [data-social="github"] { --icon-motion: social-wave; }
+  .hero-socials [data-social="linkedin"] { --icon-motion: social-rise; }
+  .hero-socials [data-social="instagram"] { --icon-motion: social-focus; }
+  .hero-socials [data-social="email"] { --icon-motion: social-send; }
+  .hero-socials a > * { transition: scale .18s ease-out; }
+  .hero-socials a:focus-visible > * { animation: var(--icon-motion) .45s ease-out; }
+  @media (hover: hover) {
+    .hero-socials a:hover > * { animation: var(--icon-motion) .45s ease-out; }
+  }
+  .hero-socials a:active > * { scale: .83; transition-duration: .06s; }
+}
+@keyframes social-wave {
+  30% { transform: rotate(-14deg) scale(1.15); }
+  65% { transform: rotate(8deg) scale(1.08); }
+}
+@keyframes social-rise {
+  35% { transform: translateY(-4px); }
+  68% { transform: translateY(1px); }
+}
+@keyframes social-focus {
+  20% { transform: scale(.88); }
+  55% { transform: scale(1.18) rotate(8deg); }
+}
+@keyframes social-send {
+  20% { transform: translate(-1px, 1px); }
+  55% { transform: translate(4px, -4px) rotate(-9deg); }
+}
+
 @media (hover: hover) {
   .hero-links a:hover, .hero-socials a:hover { border-color: var(--text); }
 }
@@ -139,18 +167,15 @@ html:has(.hero-stage) { scrollbar-width: none; }
   .hero-stage .hero-interior {
     --inset: clamp(1rem, 4cqw, 1.5rem);
     --row-gap: clamp(.6rem, 1.4svh, .9rem);
-    padding-block-end: calc(5rem + env(safe-area-inset-bottom));
+    padding-block: max(2rem, env(safe-area-inset-top)) calc(2.5rem + env(safe-area-inset-bottom));
   }
-  .hero-portrait { width: min(74%, 28svh, 16rem); }
-  /* Leave a clear lane for the floating menu beside the mobile name and copy. */
-  #hero-title { font-size: min(calc(24cqw - 18px), 8rem); }
-  .hero-stage :is(.hero-role, .hero-headline, .hero-tagline) { padding-right: 44px; }
+  .hero-portrait { width: min(80%, 32svh, 18rem); }
+  #hero-title { font-size: min(calc(25cqw - 8px), 8rem); }
   .hero-stage .hero-role { font-size: clamp(10px, 3.1cqw, 11px); letter-spacing: .025em; }
   .hero-headline { font-size: clamp(1.25rem, 5.5cqw, 2.1rem); }
   .hero-tagline { font-size: 1rem; line-height: 1.5; }
   .hero-links { grid-template-columns: 1.08fr .85fr 1.07fr; }
   .hero-links a:first-child { grid-column: auto; }
-  .hero-socials { justify-content: flex-start; }
 }
 
 @container hero (min-width: 640px) {
@@ -178,7 +203,6 @@ html:has(.hero-stage) { scrollbar-width: none; }
   .hero-links { grid-template-columns: 1.12fr 1fr 1fr; width: fit-content; }
   .hero-links a { min-width: clamp(82px, 8.7cqw, 215px); }
   .hero-links a:first-child { grid-column: auto; }
-  .hero-socials { width: auto; justify-content: flex-start; }
 }
 
 @container hero (min-width: 1024px) {

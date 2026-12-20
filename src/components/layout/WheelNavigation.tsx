@@ -33,16 +33,27 @@ function currentSection(pathname: string) {
 
 interface Drag {
   id: number;
-  start: number;
+  x: number;
+  y: number;
   position: number;
-  radius: number;
-  center: number;
+  pivotX: number;
+  pivotY: number;
+  mode: 'desktop' | 'arc' | 'swipe';
+  horizontal?: boolean;
   step: number;
 }
 
-// Track the angle under the pointer, so a label dragged to the middle lands there.
-function angle(y: number, drag: Drag) {
-  return Math.atan2(y - drag.center, drag.radius) / drag.step;
+// Follow the physical arc on the dial. Below it, a thumb swipe can reach any section.
+function displacement(x: number, y: number, drag: Drag) {
+  if (drag.mode === 'swipe') {
+    return (drag.horizontal ? drag.x - x : drag.y - y) / 68;
+  }
+  const angle = (px: number, py: number) => {
+    const dx = drag.pivotX - (drag.mode === 'arc' ? px : drag.x);
+    const dy = py - drag.pivotY;
+    return Math.atan2(drag.mode === 'arc' ? Math.max(0, dy) : dy, Math.max(1, dx));
+  };
+  return (angle(drag.x, drag.y) - angle(x, y)) / drag.step;
 }
 
 function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => void }) {
@@ -72,7 +83,7 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
         const offset = wrap(index - position + count / 2) - count / 2;
         const distance = Math.abs(offset);
         spoke.style.transform = `rotate(calc(${offset} * var(--step)))`;
-        spoke.style.opacity = String(Math.min(1 - distance * .25, Math.max(0, (2.8 - distance) * .65)));
+        spoke.style.opacity = String(Math.min(1 - distance * .14, Math.max(0, (2.8 - distance) * .9)));
         spoke.style.visibility = distance >= 2.8 ? 'hidden' : '';
       });
       const index = wrap(Math.round(position));
@@ -133,12 +144,15 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
     target.current = rotation.get();
     const arc = scale.current!;
     const style = getComputedStyle(arc);
-    const radius = parseFloat(style.transformOrigin);
-    const center = arc.offsetHeight / 2;
-    const across = Math.max(0, event.clientX - arc.offsetLeft);
+    const [originX, originY] = style.transformOrigin.split(' ').map(parseFloat);
+    const corner = originY === 0;
+    const onDial = (event.target as Element).closest('.wheel-face');
     drag.current = {
-      id: event.pointerId, start: event.clientY, position: target.current, center,
-      radius: Math.max(center * .65, radius - across),
+      id: event.pointerId, x: event.clientX, y: event.clientY, position: target.current,
+      mode: corner ? (onDial ? 'arc' : 'swipe') : 'desktop',
+      pivotY: arc.offsetTop + originY,
+      pivotX: corner ? event.currentTarget.clientWidth - parseFloat(style.right) : event.clientX + Math.max(
+        originY * .65, originX - Math.max(0, event.clientX - arc.offsetLeft)),
       step: Math.abs(parseFloat(style.getPropertyValue('--step'))) * Math.PI / 180,
     };
   }
@@ -146,13 +160,14 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
   function move(event: PointerEvent<HTMLDialogElement>) {
     const start = drag.current;
     if (!start || event.pointerId !== start.id) return;
-    const distance = start.start - event.clientY;
-    if (!moved.current && Math.abs(distance) < 5) return;
+    const distance = Math.hypot(start.mode === 'desktop' ? 0 : start.x - event.clientX, start.y - event.clientY);
+    if (!moved.current && distance < (start.mode === 'desktop' ? 5 : 10)) return;
     if (!moved.current) {
+      start.horizontal = Math.abs(start.x - event.clientX) > Math.abs(start.y - event.clientY);
       moved.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-    target.current = start.position + angle(start.start, start) - angle(event.clientY, start);
+    target.current = start.position + displacement(event.clientX, event.clientY, start);
     rotation.jump(target.current);
   }
 
@@ -161,7 +176,12 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
     if (!start || start.id !== event.pointerId) return;
     drag.current = null;
     if (!moved.current) return;
-    commit(Math.round(rotation.get()));
+    const destination = Math.round(rotation.get());
+    if (start.mode !== 'desktop' && destination === Math.round(start.position)) {
+      glide(destination, .16);
+      return;
+    }
+    commit(destination);
   }
 
   function commit(center: number) {
@@ -201,26 +221,28 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
         } else if (event.target === event.currentTarget) dismiss();
       }}>
       <div className="wheel-brand micro">{hero.wordmark}</div>
-      <nav ref={scale} aria-label="Sections" className="wheel-scale">
-        {sections.map(({ id, label }, index) => {
-          const current = index === selected;
-          return (
-            <Link key={id} ref={current ? active : undefined} to={'/#' + id} draggable={false}
-              tabIndex={current ? 0 : -1}
-              aria-describedby={current ? 'wheel-help' : undefined}
-              className="wheel-spoke" data-selected={current}
-              onClick={event => {
-                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                playTap(id === 'contact' ? 'contactNav' : 'workNav');
-                dismiss();
-              }}>
-              <span className="wheel-number">{String(index + 1).padStart(2, '0')}</span>
-              <span className="wheel-label">{label}</span>
-              {[1, 2, 3].map(n => <i key={n} style={{ transform: `rotate(calc(${n} * var(--step) / 4))` }} />)}
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="wheel-face">
+        <nav ref={scale} aria-label="Sections" className="wheel-scale">
+          {sections.map(({ id, label }, index) => {
+            const current = index === selected;
+            return (
+              <Link key={id} ref={current ? active : undefined} to={'/#' + id} draggable={false}
+                tabIndex={current ? 0 : -1}
+                aria-describedby={current ? 'wheel-help' : undefined}
+                className="wheel-spoke" data-selected={current}
+                onClick={event => {
+                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  playTap(id === 'contact' ? 'contactNav' : 'workNav');
+                  dismiss();
+                }}>
+                <span className="wheel-number">{String(index + 1).padStart(2, '0')}</span>
+                <span className="wheel-label">{label}</span>
+                {[1, 2, 3].map(n => <i key={n} style={{ transform: `rotate(calc(${n} * var(--step) / 4))` }} />)}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
       <div className="wheel-guide">
         <button aria-label="Previous section" onClick={() => turn(-1)}><ArrowUp size={18} /></button>
         <div className="wheel-controls">
@@ -229,9 +251,14 @@ function WheelDialog({ dismiss, replay }: { dismiss: () => void; replay: () => v
           <button className="wheel-close" onClick={dismiss} aria-label="Close menu">Close</button>
           <ThemeSwitch textOnly className="dock-theme" />
         </div>
+        <Link className="wheel-destination" to={'/#' + sections[selected].id} draggable={false}
+          onClick={() => { playTap(sections[selected].id === 'contact' ? 'contactNav' : 'workNav'); dismiss(); }}>
+          <span className="micro">{String(selected + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
+          {sections[selected].label}
+        </Link>
         <button aria-label="Next section" onClick={() => turn(1)}><ArrowDown size={18} /></button>
       </div>
-      <span id="wheel-help" className="micro">Drag &amp; release to open</span>
+      <span id="wheel-help" className="micro"><span>Drag &amp; release to open</span><span>Tap or swipe to open</span></span>
       <div className="wheel-meta micro">
         {pathname === '/' && <button onClick={() => {
           playTap('replay');

@@ -12,6 +12,7 @@ const voices = {
   letsBuild: { wave: 'triangle', notes: [330, 494, 660], duration: 0.047 },
   github: { wave: 'sine', notes: [440, 370], duration: 0.052 },
   linkedin: { wave: 'triangle', notes: [554, 659], duration: 0.04 },
+  instagram: { wave: 'sine', notes: [659, 880], duration: 0.046 },
   email: { wave: 'sine', notes: [784, 659], duration: 0.054 },
   workNav: { wave: 'triangle', notes: [315], duration: 0.065 },
   contactNav: { wave: 'triangle', notes: [465], duration: 0.065 },

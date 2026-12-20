@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { categories, categoryLabels, clusters, skills, type Skill } from '@/data/skills';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { categories, categoryLabels, clusters, skills, type Category, type Skill } from '@/data/skills';
 import { highlightedChain } from '@/data/edges';
 import { useVerletThreads } from '@/hooks/useVerletThreads';
 import { paperShapes } from '@/lib/paperShape';
@@ -17,7 +18,10 @@ export function Wall() {
   const { playTap } = useSound();
   const reduced = Boolean(useReducedMotion());
   const [compact, setCompact] = useState(() => !window.matchMedia(desktop).matches);
-  const [filter, setFilter] = useState<BoardFilter>('All');
+  const [desktopFilter, setDesktopFilter] = useState<BoardFilter>('All');
+  const [category, setCategory] = useState<Category>(categories[0]);
+  const filter = compact ? category : desktopFilter;
+  const swipe = useRef<{ id: number; x: number; y: number }>();
   const [darkBoard, setDarkBoard] = useState(false);
   const [organized, setOrganized] = useState(false);
   const [intro, setIntro] = useState<'waiting' | 'reveal' | 'done'>('waiting');
@@ -92,15 +96,23 @@ export function Wall() {
 
   function changeFilter(value: BoardFilter) {
     skipIntro();
-    setFilter(value);
+    if (compact && value !== 'All') setCategory(value);
+    else setDesktopFilter(value);
     setHovered(undefined);
     setSelected(undefined);
     playTap('boardFilter');
   }
 
+  function stepCategory(direction: number) {
+    changeFilter(categories[(categories.indexOf(category) + direction + categories.length) % categories.length]);
+  }
+
   function open(skill: Skill) {
     skipIntro();
-    if (!visible.has(skill.id)) setFilter('All');
+    if (!visible.has(skill.id)) {
+      if (compact) setCategory(skill.category);
+      else setDesktopFilter('All');
+    }
     setSelected(skill);
     setHovered(undefined);
     playTap('boardNote');
@@ -149,7 +161,8 @@ export function Wall() {
     return (
       <div key={skill.id} data-skill-node={skill.id} className="skill-node"
         data-filtered={!visible.has(skill.id)} data-focus={highlighted === skill.id ? 'active' : chain.has(skill.id) ? 'related' : highlighted ? 'dim' : 'idle'}
-        style={{ '--depth': paperShapes[skill.id].depth, '--pin-delay': `${categories.indexOf(skill.category) * 105 + skills.indexOf(skill) % 5 * 20}ms`,
+        style={{ '--slant': `${paperShapes[skill.id].rotation * .45}deg`,
+          '--depth': paperShapes[skill.id].depth, '--pin-delay': `${categories.indexOf(skill.category) * 105 + skills.indexOf(skill) % 5 * 20}ms`,
           '--pin-x': `${skill.x * 100}cqw`, '--pin-y': `${skill.y * 100}cqh`,
           '--filter-delay': `${Math.round(Math.abs(skill.x - .5) * 210)}ms` } as CSSProperties}>
         <PaperCard skill={skill} disabled={!visible.has(skill.id)} aria-pressed={selected?.id === skill.id}
@@ -209,8 +222,33 @@ export function Wall() {
             <span className="case-sticky case-handwriting case-paper" aria-hidden="true">from database<br />to pixels.</span>
           </>}
           <SkillChecklist value={filter} onChange={changeFilter} compact={compact} />
-          {categories.map(category => {
-            if (compact && filter !== 'All' && filter !== category) return null;
+          {compact ? <>
+            <div className="case-pager">
+              <button type="button" aria-label="Previous category" onClick={() => stepCategory(-1)}><ChevronLeft /></button>
+              <h3 className="case-tape case-paper" aria-live="polite">
+                {category}<small>{categoryLabels[category]}</small>
+              </h3>
+              <button type="button" aria-label="Next category" onClick={() => stepCategory(1)}><ChevronRight /></button>
+            </div>
+            <div className="case-cluster" key={category} data-count={visible.size}
+              onPointerDown={event => {
+                if (event.pointerType !== 'touch') return;
+                swipe.current = event.isPrimary ? { id: event.pointerId, x: event.clientX, y: event.clientY } : undefined;
+              }}
+              onPointerCancel={() => { swipe.current = undefined; }}
+              onPointerUp={event => {
+                const origin = swipe.current;
+                swipe.current = undefined;
+                if (origin?.id !== event.pointerId) return;
+                const dx = event.clientX - origin.x;
+                if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(event.clientY - origin.y) * 1.5) return;
+                dragged.current = true;
+                stepCategory(dx < 0 ? 1 : -1);
+              }}>
+              <ThreadLayer visible={visible} chain={chain} compact />
+              {skills.filter(skill => visible.has(skill.id)).map(renderCard)}
+            </div>
+          </> : categories.map(category => {
             const { x, y } = clusters[category];
             return <div className="case-cluster" key={category}>
               <h3 className="case-tape case-paper" data-active={filter === category}
@@ -224,7 +262,7 @@ export function Wall() {
             style={noteStyle} onClose={close} onJump={open} />}
         </div>
         <div className="board-status micro">
-          <span ref={coordinates} aria-hidden="true">X 0000 Y 0000</span>
+          {compact ? <span>Swipe · Tap a note</span> : <span ref={coordinates} aria-hidden="true">X 0000 Y 0000</span>}
           <span aria-live="polite">{visible.size} / {skills.length} skills</span>
         </div>
       </div>

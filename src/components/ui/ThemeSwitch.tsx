@@ -28,7 +28,7 @@ export function ThemeSwitch({ iconSize = 16, className, textOnly }: ThemeSwitchP
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const doc = document as DocumentWithViewTransition;
 
-    if (!doc.startViewTransition || prefersReducedMotion) {
+    if (prefersReducedMotion) {
       toggleTheme();
       return;
     }
@@ -40,6 +40,26 @@ export function ThemeSwitch({ iconSize = 16, className, textOnly }: ThemeSwitchP
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
+
+    // A document transition freezes hit testing. Reveal just the mobile backdrop
+    // so a second tap or swipe can navigate while the theme changes.
+    const menu = event.currentTarget.closest('.wheel-dialog');
+    if (menu && window.matchMedia('(max-width: 767px)').matches) {
+      const previous = getComputedStyle(menu).backgroundColor;
+      flushSync(toggleTheme);
+      const next = getComputedStyle(menu).backgroundColor;
+      const timing = { duration: 320, easing: 'ease-out' };
+      menu.animate({ backgroundColor: [previous, previous] }, timing);
+      menu.animate({
+        backgroundColor: [next, next],
+        clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`],
+      }, { ...timing, pseudoElement: '::before' });
+      return;
+    }
+    if (!doc.startViewTransition) {
+      toggleTheme();
+      return;
+    }
 
     const rootStyle = document.documentElement.style;
     rootStyle.setProperty('--vt-x', `${x}px`);

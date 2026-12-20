@@ -38,10 +38,9 @@ export interface Education {
 }
 
 export interface Social {
-  id: string;
+  id: 'github' | 'linkedin' | 'instagram' | 'email';
   name: string;
   url: string;
-  icon?: 'github' | 'linkedin' | 'mail';
 }
 
 export interface HeroCta {

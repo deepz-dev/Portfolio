@@ -42,7 +42,8 @@ export function usePageScroll() {
     const section = document.getElementById(restored !== undefined ? 'projects' : hash.slice(1));
     if (!section) return;
     section.focus({ preventScroll: true });
-    const top = restored ?? section.getBoundingClientRect().top + window.scrollY;
+    const top = restored ?? section.getBoundingClientRect().top + window.scrollY
+      - parseFloat(getComputedStyle(section).scrollMarginTop);
     if (!scroll) {
       window.scrollTo({ top, behavior: 'instant' });
       return;
